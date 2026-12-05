@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "BuildLife",
+  "short_name": "BuildLife",
+  "description": "Задачи, вехи и развитие персонажа",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f5",
+  "theme_color": "#192620",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./buildlife-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
