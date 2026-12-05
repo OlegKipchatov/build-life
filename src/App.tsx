@@ -1,9 +1,12 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useStore } from "./store";
+import { level } from "./model";
 import { Editors } from "./components/Editors";
 import { Icon } from "./components/Icon";
+import { Progress } from "./components/Common";
 import s from "./App.module.css";
+
 export const App = () => {
   const { data, error, ui } = useStore();
   const path = useRouterState({ select: (state) => state.location.pathname });
@@ -20,9 +23,14 @@ export const App = () => {
       <Link
         key={item.to}
         to={item.to}
+        aria-label={item.name}
+        title={item.name}
         activeOptions={{ exact: item.to === "/" }}
         className={s.navLink}
-        activeProps={{ className: `${s.navLink} ${s.active}` }}
+        activeProps={{
+          className: `${s.navLink} ${s.active}`,
+          "aria-current": "page",
+        }}
       >
         <Icon name={item.icon} />
         <span>{item.name}</span>
@@ -31,37 +39,64 @@ export const App = () => {
   return (
     <div className={s.app}>
       <aside className={s.sidebar}>
-        <Link to="/" className={s.brand}>
+        <Link to="/" className={s.brand} aria-label="BuildLife">
           <img src={`${import.meta.env.BASE_URL}buildlife-icon.png`} alt="" />
-          BuildLife
+          <span>BuildLife</span>
         </Link>
+        <span className={s.navLabel}>{ui("Моё пространство", "My space")}</span>
         <nav aria-label={ui("Основная навигация", "Main navigation")}>
           {nav()}
         </nav>
         <footer>
-          <Link to="/settings" className={s.navLink}>
+          <Link
+            to="/settings"
+            aria-label={ui("Настройки", "Settings")}
+            title={ui("Настройки", "Settings")}
+            className={s.navLink}
+            activeProps={{
+              className: `${s.navLink} ${s.active}`,
+              "aria-current": "page",
+            }}
+          >
             <Icon name="settings" />
             <span>{ui("Настройки", "Settings")}</span>
           </Link>
-          <div className={s.sideBottom}>
-            <small>
-              {new Intl.DateTimeFormat(data.language, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              }).format(new Date())}
-            </small>
-            <Link
-              to="/profile"
-              className={s.smallAvatar}
-              aria-label={ui("Профиль", "Profile")}
-            >
-              {data.name.slice(0, 1).toUpperCase()}
-            </Link>
-          </div>
+          <Link
+            to="/profile"
+            className={s.sideProfile}
+            aria-label={ui("Открыть профиль", "Open profile")}
+          >
+            <div className={s.sideIdentity}>
+              <span className={s.smallAvatar}>
+                {data.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span>
+                <strong>{data.name}</strong>
+                <small>
+                  {ui("Уровень", "Level")} {level(data.xp)}
+                </small>
+              </span>
+            </div>
+            <div className={s.sideProgress}>
+              <Progress value={data.xp % 100} />
+              <small>{data.xp % 100} / 100 XP</small>
+            </div>
+          </Link>
         </footer>
       </aside>
       <main className={s.main}>
+        <div className={s.topline}>
+          <span>
+            {new Intl.DateTimeFormat(data.language, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            }).format(new Date())}
+          </span>
+          <Link to="/settings" aria-label={ui("Настройки", "Settings")}>
+            <Icon name="settings" />
+          </Link>
+        </div>
         {error && (
           <p role="alert" className={s.error}>
             {error}

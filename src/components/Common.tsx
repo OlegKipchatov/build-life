@@ -30,8 +30,10 @@ export const Header = ({
   title,
   children,
   back,
+  subtitle,
 }: {
   title: string;
+  subtitle?: string;
   children?: ReactNode;
   back?: () => void;
 }) => (
@@ -46,7 +48,10 @@ export const Header = ({
         <Icon name="back" />
       </Button>
     )}
-    <h1>{title}</h1>
+    <div className={s.heading}>
+      <h1>{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
+    </div>
     {children}
   </header>
 );
@@ -78,7 +83,7 @@ export const EntityLevel = ({ entity }: { entity: Entity }) => {
   );
 };
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <p className={s.empty}>{children}</p>
+  <div className={s.empty}>{children}</div>
 );
 export const Menu = ({
   items,
@@ -103,7 +108,10 @@ export const Menu = ({
       >
         <Icon name={fab ? "plus" : "more"} />
       </Dropdown.Trigger>
-      <Dropdown.Popover placement={fab ? "top end" : "bottom end"}>
+      <Dropdown.Popover
+        className={s.menuPopover}
+        placement={fab ? "top end" : "bottom end"}
+      >
         <Dropdown.Menu aria-label={label || ui("Действия", "Actions")}>
           {items.map((item, i) => (
             <Dropdown.Item
@@ -162,13 +170,26 @@ export const EntityMenu = ({
           ? ui("Продолжить освоение", "Continue learning")
           : ui("Отметить освоенным", "Mark as mastered"),
       icon: "check",
-      action: () => open({
-        kind: "confirm", title: ui("Статус освоения навыка", "Skill mastery"),
-        message: ui("Освоенный навык остаётся в профиле. Задачи продолжают приносить XP. Чтобы скрыть навык, используй архив.", "Mastered skills stay on the profile and tasks still earn XP. Archive a skill to hide it."),
-        label: entity.status === "completed" ? ui("Продолжить освоение", "Continue learning") : ui("Отметить освоенным", "Mark as mastered"),
-        danger: false,
-        action: () => update(d => { const e = d.skills.find(x => x.id === entity.id); if (e) e.status = e.status === "completed" ? "active" : "completed"; }),
-      }),
+      action: () =>
+        open({
+          kind: "confirm",
+          title: ui("Статус освоения навыка", "Skill mastery"),
+          message: ui(
+            "Освоенный навык остаётся в профиле. Задачи продолжают приносить XP. Чтобы скрыть навык, используй архив.",
+            "Mastered skills stay on the profile and tasks still earn XP. Archive a skill to hide it.",
+          ),
+          label:
+            entity.status === "completed"
+              ? ui("Продолжить освоение", "Continue learning")
+              : ui("Отметить освоенным", "Mark as mastered"),
+          danger: false,
+          action: () =>
+            update((d) => {
+              const e = d.skills.find((x) => x.id === entity.id);
+              if (e)
+                e.status = e.status === "completed" ? "active" : "completed";
+            }),
+        }),
     });
   return (
     <Menu
