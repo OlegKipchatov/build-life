@@ -27,7 +27,13 @@ export const Profile = () => {
   );
   return (
     <>
-      <Header title={ui("Профиль", "Profile")}>
+      <Header
+        title={ui("Профиль", "Profile")}
+        subtitle={ui(
+          "Твой опыт складывается в рост",
+          "Your experience becomes growth",
+        )}
+      >
         <Action
           icon="settings"
           label={ui("Настройки персонажа", "Character settings")}
@@ -50,7 +56,10 @@ export const Profile = () => {
           </div>
         </div>
         <div className={s.xpLabels}>
-          <span>XP</span>
+          <span>
+            {ui("До следующего уровня", "To the next level")} ·{" "}
+            {100 - (data.xp % 100)} XP
+          </span>
           <span>{data.xp % 100} / 100</span>
         </div>
         <Progress value={data.xp % 100} />

@@ -74,7 +74,7 @@ export const Choice = ({
       <Select.Value />
       <Select.Indicator />
     </Select.Trigger>
-    <Select.Popover>
+    <Select.Popover className={s.menuPopover}>
       <ListBox>
         {options.map(([id, text]) => (
           <ListBox.Item key={id} id={id} textValue={text}>
@@ -111,7 +111,7 @@ export const MultiChoice = ({
         <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
-      <Select.Popover>
+      <Select.Popover className={s.menuPopover}>
         <ListBox>
           {options.map(([id, text]) => (
             <ListBox.Item key={id} id={id} textValue={text}>

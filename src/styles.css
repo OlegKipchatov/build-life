@@ -7,38 +7,59 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #25332b;
-  background: #f6f7f1;
+  color: #252f29;
+  background: #f5f6f5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --accent: #174b35;
   --accent-foreground: #fff;
-  --background: #f6f7f1;
-  --foreground: #25332b;
+  --background: #f5f6f5;
+  --foreground: #252f29;
   --surface: #fff;
-  --surface-secondary: #edf1e8;
-  --field-background: #f4f6f0;
-  --field-foreground: #25332b;
-  --muted: #626f65;
-  --border: #e7ebe2;
+  --surface-secondary: #edf0ed;
+  --field-background: #f8f9f8;
+  --field-foreground: #252f29;
+  --muted: #68716a;
+  --border: #e3e7e3;
   --radius: 1rem;
-  --lime: #d2ef77;
+  --lime: #d7edaa;
+  --accent-soft: #edf3e6;
+  --progress: #84aa63;
+  --check-border: #b4beb5;
+  --blue: #426d86;
+  --blue-soft: #e8f0f5;
+  --peach: #956441;
+  --peach-soft: #f8ece2;
+  --purple: #786191;
+  --purple-soft: #f0ebf6;
+  --danger-soft: #fcebed;
   --focus: #47794d;
   --danger: #ba3d44;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --background: #142019;
+  --background: #151a17;
   --foreground: #e9eee7;
-  --surface: #1c2c22;
-  --surface-secondary: #26392b;
-  --field-background: #26392b;
+  --surface: #1e2520;
+  --surface-secondary: #2a332c;
+  --field-background: #242d26;
   --field-foreground: #e9eee7;
   --muted: #a6b3a8;
-  --border: #354638;
+  --border: #343e36;
   --accent: #cce994;
   --accent-foreground: #163323;
   --focus: #cce994;
+  --accent-soft: #2e3c28;
+  --progress: #a8c980;
+  --check-border: #6f7f71;
+  --blue: #a6c8df;
+  --blue-soft: #263843;
+  --peach: #dfb391;
+  --peach-soft: #403226;
+  --purple: #cab4df;
+  --purple-soft: #362d42;
+  --danger: #f6989e;
+  --danger-soft: #42272c;
   color-scheme: dark;
   color: var(--foreground);
   background: var(--background);
@@ -48,7 +69,7 @@
 }
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   background: var(--background);
   color: var(--foreground);
 }
@@ -86,10 +107,10 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 28px;
+  font-size: 36px;
   line-height: 1.2;
   font-weight: 650;
-  letter-spacing: -0.7px;
+  letter-spacing: -1.2px;
 }
 h2 {
   font-size: 18px;
@@ -110,7 +131,7 @@ fieldset {
   min-width: 0;
 }
 legend {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   margin-bottom: 10px;
 }
