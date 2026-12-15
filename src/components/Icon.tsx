@@ -80,6 +80,12 @@ const icons: Record<string, ReactNode> = {
       <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4m10-4v4M3 10h18" />
+    </>
+  ),
   plus: (
     <>
       <path d="M12 5v14M5 12h14" />
