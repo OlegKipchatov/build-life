@@ -23,7 +23,7 @@
 ## Architecture and checkpoints
 
 - React + TypeScript, TanStack Router (hash history), HeroUI. Use CSS Modules for application styling; Tailwind is only HeroUI style build infrastructure.
-- Keep buildlife-v1 persistence and XP rules backward compatible. Tasks are centralized; milestone progress depends only on steps.
+- Preserve compatibility with buildlife-v1 until an approved migration covers existing data. In the legacy model, tasks are centralized and milestone progress depends only on steps. For approved new behavior, follow the corresponding OpenSpec change.
 - Mobile controls, including custom select triggers, must remain 16px.
-- Commit and push logical checkpoints to the active migration PR; do not leave completed work only in the temporary workspace. Do not merge without user instruction.
+- Commit and push logical checkpoints to the active implementation PR; do not leave completed work only in the temporary workspace. Do not merge without user instruction.
 - Run npm test and npm run build before publication.
