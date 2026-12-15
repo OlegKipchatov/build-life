@@ -1,8 +1,9 @@
-import { Link, Outlet, createHashHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import { Link, Outlet, createHashHistory, createRootRoute, createRoute, createRouter, RouterProvider, useLocation } from "@tanstack/react-router";
 import { Icon } from "../components/Icon";
 import { Calendar, GoalDetail, Goals, Profile, Settings } from "./screens";
 import { MvpStore, useMvp } from "./store";
 import s from "../App.module.css";
+import m from "./mvp.module.css";
 
 const sections = [
   { to: "/", label: "Цели", icon: "milestones" },
@@ -12,9 +13,12 @@ const sections = [
 
 const Shell = () => {
   const { error } = useMvp();
+  const { pathname } = useLocation();
+  const section = pathname.startsWith("/goals/") ? "/" : pathname === "/settings" ? "/profile" : pathname;
   const navigation = () => sections.map(({ to, label, icon }) => (
-    <Link key={to} to={to} className={s.navLink} activeOptions={{ exact: true, includeSearch: false }}
-      activeProps={{ className: `${s.navLink} ${s.active}` }}>
+    <Link key={to} to={to} className={section === to ? `${s.navLink} ${s.active}` : s.navLink}
+      aria-label={label} title={label} aria-current={section === to ? "page" : undefined}
+      activeOptions={{ exact: true, includeSearch: false }}>
       <Icon name={icon} />
       <span>{label}</span>
     </Link>
@@ -28,11 +32,11 @@ const Shell = () => {
         </Link>
         <nav aria-label="Основная навигация">{navigation()}</nav>
       </aside>
-      <main className={s.main}>
+      <main className={`${s.main} ${m.main}`}>
         {error && <p role="alert" className={s.error}>{error}</p>}
         <Outlet />
       </main>
-      <nav className={s.bottomNav} aria-label="Нижняя навигация">{navigation()}</nav>
+      <nav className={`${s.bottomNav} ${m.bottomNav}`} aria-label="Нижняя навигация">{navigation()}</nav>
     </div>
   );
 };

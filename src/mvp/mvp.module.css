@@ -167,7 +167,7 @@
 
 .fieldError {
   margin-top: 4px;
-  color: #ad2929;
+  color: var(--danger);
 }
 
 @media (max-width: 560px) {
@@ -190,5 +190,220 @@
     margin: auto 0 0;
     border-radius: 20px 20px 0 0;
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Keep editors and the profile on a readable measure within the application shell. */
+.main {
+  max-width: 1200px;
+}
+
+.form,
+.profile {
+  max-width: 42rem;
+}
+
+.form {
+  padding: 24px;
+}
+
+.form > div + div {
+  margin-top: 16px;
+}
+
+.form label,
+.calendarControls label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.form input,
+.form select {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+.form :is(input, select):disabled {
+  color: var(--muted);
+  background: var(--surface-secondary);
+}
+
+.form input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.historyNote {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.historyNote button {
+  margin-top: 6px;
+}
+
+.createAction {
+  min-height: 44px;
+  flex-shrink: 0;
+  padding-inline: 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.createAction svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sectionHeading {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.actions > .deleteAction {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+.calendarControls {
+  justify-content: flex-start;
+  padding-block: 14px;
+}
+
+.calendarControls input {
+  padding-inline: 10px;
+}
+
+.calendarControls > div + div {
+  margin: 0 0 0 12px;
+}
+
+.calendarControls .dayButton {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.calendarControls .actions > button {
+  min-height: 44px;
+}
+
+.calendarRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+}
+
+.timed {
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+}
+
+.eventTime,
+.progress > span,
+.stats dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.eventTime {
+  align-self: start;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.rowActions .doneState,
+.rowActions .taskState {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.rowActions .doneState {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.doneState svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+
+
+.profile .textLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .main + .bottomNav {
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    padding: 4px 12px calc(4px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .main + .bottomNav > a {
+    border-radius: 10px;
+  }
+
+  .main + .bottomNav > a[aria-current="page"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 560px) {
+  .form {
+    padding: 16px;
+  }
+
+  .calendarControls > div {
+    flex: 1 0 100%;
+  }
+
+  .calendarControls > div + div {
+    margin: 8px 0 0;
+  }
+
+  .rowText > a {
+    font-size: 14px;
+  }
+
+  .calendarRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timed {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+
+  .timed .rowActions {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+
+  .createAction {
+    padding-inline: 10px;
   }
 }

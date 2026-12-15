@@ -1,7 +1,8 @@
 import { Button } from "@heroui/react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Action, Empty, Header, Progress } from "../components/Common";
+import { Empty, Header, Progress } from "../components/Common";
+import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
 import { Confirm, Field, NameForm, TaskForm, type Confirmation } from "./forms";
 import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
@@ -39,6 +40,20 @@ const useToday = () => {
 
 const useScreenSearch = () => useLocation().search as { tab?: unknown; day?: unknown; from?: unknown };
 
+const CreateAction = ({ label, onPress }: { label: string; onPress: () => void }) => (
+  <Button className={m.createAction} onPress={onPress}>
+    <Icon name="plus" />
+    {label}
+  </Button>
+);
+
+const TaskState = ({ done, label }: { done: boolean; label: string }) => (
+  <span className={done ? m.doneState : m.taskState}>
+    {done && <Icon name="check" />}
+    {label}
+  </span>
+);
+
 const GoalProgress = ({ goal }: { goal: Goal }) => (
   <div className={m.progress}>
     <span>{progress(goal)}%</span>
@@ -67,7 +82,7 @@ export const Goals = () => {
   return (
     <>
       <Header title="Цели">
-        <Action label="Создать цель" onPress={() => setCreating(true)} />
+        <CreateAction label="Создать цель" onPress={() => setCreating(true)} />
       </Header>
       <nav aria-label="Список целей" className={m.tabs}>
         {(Object.keys(tabs) as Tab[]).map(key => (
@@ -123,7 +138,7 @@ const TaskRow = ({ task, active, today, mark, edit }: {
       </div>
       <div className={m.rowActions}>
         {canComplete ? <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`} onPress={mark}>Выполнить</Button>
-          : <span>{done ? "Выполнено" : series && !todayItem && active ? "Сегодня без повтора" : "Не выполнено"}</span>}
+          : <TaskState done={done} label={done ? "Выполнено" : series && !todayItem && active ? "Сегодня без повтора" : "Не выполнено"} />}
         {active && <Button size="sm" variant="ghost" aria-label={`Изменить: ${task.name}`} onPress={edit}>Изменить</Button>}
       </div>
     </li>
@@ -219,17 +234,17 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
           <section className={s.panel} aria-label="Прогресс и действия">
             <GoalProgress goal={goal} />
             <div className={m.actions}>
-              {active && <Button variant="secondary" onPress={finishGoal}>Завершить цель</Button>}
+              {active && <Button onPress={finishGoal}>Завершить цель</Button>}
               {goal.archivedOn
                 ? <Button variant="secondary" onPress={() => change(target => { delete target.archivedOn; })}>Восстановить</Button>
                 : <Button variant="secondary" onPress={() => change(target => { target.archivedOn = dateKey(); })}>Архивировать</Button>}
-              <Button variant="ghost" onPress={removeGoal}>Удалить цель</Button>
+              <Button className={m.deleteAction} variant="ghost" onPress={removeGoal}>Удалить цель</Button>
             </div>
           </section>
           <section className={s.panel} aria-label="Задачи цели">
             <div className={m.sectionHeading}>
               <h2>Задачи</h2>
-              {active && <Action label="Добавить задачу" onPress={() => setEditor({})} />}
+              {active && <CreateAction label="Добавить задачу" onPress={() => setEditor({})} />}
             </div>
             {goal.tasks.length === 0 && <Empty>У цели пока нет задач</Empty>}
             <ul className={m.list}>
@@ -268,9 +283,9 @@ export const Calendar = () => {
             onChange={event => { if (event.target.value) showDay(event.target.value); }} />}
         </Field>
         <div className={m.actions}>
-          <Button variant="secondary" aria-label="Предыдущий день" onPress={() => showDay(shiftDate(date, -1))}>←</Button>
+          <Button className={m.dayButton} variant="secondary" aria-label="Предыдущий день" onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
           <Button variant="secondary" onPress={() => showDay(today)}>Сегодня</Button>
-          <Button variant="secondary" aria-label="Следующий день" onPress={() => showDay(shiftDate(date, 1))}>→</Button>
+          <Button className={m.dayButton} variant="secondary" aria-label="Следующий день" onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
         </div>
       </div>
       {entries.length === 0 && <Empty>На этот день ничего не запланировано</Empty>}
@@ -279,9 +294,9 @@ export const Calendar = () => {
           <h2>{group.title}</h2>
           <ul className={m.list}>
             {group.entries.map(({ goal, task, done, time }) => (
-              <li className={m.row} key={task.id}>
+              <li className={`${m.row} ${m.calendarRow} ${time ? m.timed : ""}`} key={task.id}>
+                {time && <time className={m.eventTime}>{time}</time>}
                 <div className={m.rowText}>
-                  {time && <time>{time}</time>}
                   <strong>{task.name}</strong>
                   <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
                 </div>
@@ -293,7 +308,7 @@ export const Calendar = () => {
                         const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
                         if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
                       })}>Выполнить</Button>
-                  ) : <span>{done ? "Выполнено" : "Не выполнено"}</span>}
+                  ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
                 </div>
               </li>
             ))}
@@ -311,7 +326,7 @@ export const Profile = () => {
   return (
     <>
       <Header title="Профиль" />
-      <section className={s.panel}>
+      <section className={`${s.panel} ${m.profile}`}>
         <h2>{data.name || "Пользователь"}</h2>
         <dl className={m.stats}>
           <div><dt>Дни отслеживания</dt><dd>{stats.days}</dd></div>

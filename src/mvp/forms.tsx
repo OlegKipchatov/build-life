@@ -34,7 +34,7 @@ export const NameForm = ({ title, label, initial = "", submit = "Сохрани�
   return (
     <>
       <Header title={title} back={back} />
-      <form className={s.panel} noValidate onSubmit={event => {
+      <form className={`${s.panel} ${m.form}`} noValidate onSubmit={event => {
         event.preventDefault();
         setChecked(true);
         if (name.trim()) save(name.trim());
@@ -70,7 +70,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
   return (
     <>
       <Header title={task ? "Редактирование задачи" : "Новая задача"} back={back} />
-      <form className={s.panel} noValidate onSubmit={event => {
+      <form className={`${s.panel} ${m.form}`} noValidate onSubmit={event => {
         event.preventDefault();
         setChecked(true);
         if (name.trim() && (repeat === "once" || date)) save({ name: name.trim(), repeat, date, time });
@@ -88,7 +88,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
             </select>
           )}
         </Field>
-        {locked && <p className={m.note}>{scheduleLocked ? "Дата и время выполненной задачи зафиксированы." : "У задачи есть отметки выполнения."} <Button type="button" variant="secondary" onPress={createSeparate}>Создать отдельную задачу</Button></p>}
+        {locked && <div className={m.historyNote}><p>{scheduleLocked ? "Дата и время выполненной задачи зафиксированы." : "У задачи есть отметки выполнения."}</p><Button type="button" variant="secondary" onPress={createSeparate}>Создать отдельную задачу</Button></div>}
         {repeat !== "once" && (
           <Field label="Повторение">
             {id => <select id={id} className={s.input} value={repeat} onChange={event => setRepeat(event.target.value as Repeat)}>
@@ -113,7 +113,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
         <div className={m.actions}>
           <Button type="submit">Сохранить</Button>
           <Button type="button" variant="secondary" onPress={back}>Отмена</Button>
-          {task && <Button type="button" variant="danger" onPress={remove}>Удалить</Button>}
+          {task && <Button type="button" className={m.deleteAction} variant="ghost" onPress={remove}>Удалить задачу</Button>}
         </div>
       </form>
     </>
