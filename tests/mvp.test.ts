@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarEntries, complete, nextOccurrence, occurrence, profileStats, progress, readData, saveData, STORAGE_KEY, type Goal, type Repeat, type Task } from "../src/mvp/model";
+import { calendarEntries, complete, editTask, nextOccurrence, occurrence, profileStats, progress, readData, saveData, STORAGE_KEY, type Goal, type Repeat, type Task } from "../src/mvp/model";
 
 const task = (id: string, repeat: Repeat = "once", date = "", time = ""): Task =>
   ({ id, name: id, repeat, date, time, completions: [] });
@@ -69,6 +69,23 @@ describe("Расписание MVP", () => {
     expect(["2026-12-02", "2026-12-03", "2026-12-04"].map(date =>
       calendarEntries(data, date).map(entry => entry.done),
     )).toEqual([[false], [true], []]);
+  });
+
+  it("Оставляет выполненную разовую задачу на исходной дате при редактировании", () => {
+    const item = task("once", "once", "2026-12-01", "09:00");
+    complete(goal(item), item, "2026-12-03");
+    editTask(item, { name: "Новое название", repeat: "once", date: "2026-12-02", time: "18:00" });
+    expect([item.name, occurrence(item, "2026-12-01"), occurrence(item, "2026-12-02")]).toEqual([
+      "Новое название", { date: "2026-12-01", time: "09:00", done: true }, undefined,
+    ]);
+  });
+
+  it("Разрешает смену типа только до первой отметки", () => {
+    const item = task("task");
+    editTask(item, { name: item.name, repeat: "daily", date: "2026-12-01", time: "" });
+    complete(goal(item), item, "2026-12-03");
+    expect(() => editTask(item, { name: item.name, repeat: "once", date: "", time: "" })).toThrow();
+    expect(item.repeat).toBe("daily");
   });
 
   it("Отклоняет выполнение будущего экземпляра из календаря", () => {

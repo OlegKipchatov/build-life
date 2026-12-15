@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-route
 import { useEffect, useState } from "react";
 import { Action, Empty, Header, Progress } from "../components/Common";
 import { dateKey, formatDate, uid } from "../model";
-import { Confirm, Field, NameForm, TaskForm, type Confirmation, type TaskDraft } from "./forms";
-import { calendarEntries, complete, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task } from "./model";
+import { Confirm, Field, NameForm, TaskForm, type Confirmation } from "./forms";
+import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
 import { useMvp } from "./store";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
@@ -189,10 +189,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
       }
       const task = target.tasks.find(item => item.id === editor.id);
       if (!task) throw new Error("Task unavailable");
-      if (hasCompletion(task) && (task.repeat === "once") !== (draft.repeat === "once")) {
-        throw new Error("Task type cannot be changed");
-      }
-      Object.assign(task, draft);
+      editTask(task, draft);
     }, true);
     if (ok) closeEditor();
   };

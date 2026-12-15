@@ -1,7 +1,7 @@
 import { Button } from "@heroui/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Header } from "../components/Common";
-import { hasCompletion, type Repeat, type Task } from "./model";
+import { hasCompletion, type Repeat, type Task, type TaskDraft } from "./model";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
 
@@ -52,8 +52,6 @@ export const NameForm = ({ title, label, initial = "", submit = "Сохрани�
   );
 };
 
-export type TaskDraft = Pick<Task, "name" | "repeat" | "date" | "time">;
-
 export const TaskForm = ({ task, back, save, remove, createSeparate }: {
   task?: Task;
   back: () => void;
@@ -67,6 +65,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
   const [time, setTime] = useState(task?.time ?? "");
   const [checked, setChecked] = useState(false);
   const locked = !!task && hasCompletion(task);
+  const scheduleLocked = locked && task.repeat === "once";
 
   return (
     <>
@@ -89,7 +88,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
             </select>
           )}
         </Field>
-        {locked && <p className={m.note}>У задачи есть отметки выполнения. <Button type="button" variant="secondary" onPress={createSeparate}>Создать отдельную задачу</Button></p>}
+        {locked && <p className={m.note}>{scheduleLocked ? "Дата и время выполненной задачи зафиксированы." : "У задачи есть отметки выполнения."} <Button type="button" variant="secondary" onPress={createSeparate}>Создать отдельную задачу</Button></p>}
         {repeat !== "once" && (
           <Field label="Повторение">
             {id => <select id={id} className={s.input} value={repeat} onChange={event => setRepeat(event.target.value as Repeat)}>
@@ -100,7 +99,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
         )}
         <Field label={repeat === "once" ? "Дата" : "Дата начала"}
           error={checked && repeat !== "once" && !date ? "Укажите дату начала." : undefined}>
-          {(id, error) => <input id={id} className={s.input} type="date" value={date}
+          {(id, error) => <input id={id} className={s.input} type="date" value={date} disabled={scheduleLocked}
             required={repeat !== "once"} aria-invalid={!!error} aria-describedby={error}
             onChange={event => {
               setDate(event.target.value);
@@ -108,7 +107,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
             }} />}
         </Field>
         <Field label="Время">
-          {id => <input id={id} className={s.input} type="time" value={time} disabled={!date}
+          {id => <input id={id} className={s.input} type="time" value={time} disabled={scheduleLocked || !date}
             onChange={event => setTime(event.target.value)} />}
         </Field>
         <div className={m.actions}>

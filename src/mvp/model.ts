@@ -15,6 +15,7 @@ export type Goal = {
   archivedOn?: string;
   tasks: Task[];
 };
+export type TaskDraft = Pick<Task, "name" | "repeat" | "date" | "time">;
 export type Data = { name: string; firstGoalOn?: string; goals: Goal[] };
 
 export const STORAGE_KEY = "buildlife-mvp";
@@ -81,6 +82,19 @@ export const complete = (goal: Goal, task: Task, today: string, calendarDate?: s
   }
   const item = occurrence(task, calendarDate ?? today);
   if (item && !item.done) task.completions.push({ date: item.date, time: item.time });
+};
+
+export const editTask = (task: Task, draft: TaskDraft) => {
+  if (hasCompletion(task)) {
+    if ((task.repeat === "once") !== (draft.repeat === "once")) {
+      throw new Error("Task type cannot be changed after completion");
+    }
+    if (task.repeat === "once") {
+      task.name = draft.name;
+      return;
+    }
+  }
+  Object.assign(task, draft);
 };
 
 export const readData = (storage: Pick<Storage, "getItem">): Data => {
