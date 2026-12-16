@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { dateKey } from "../model";
 import { calendarEntries, shiftDate, type Data } from "./model";
@@ -15,7 +16,7 @@ export const MonthCalendar = ({ data, date, today, onSelect }: {
   today: string;
   onSelect: (date: string) => void;
 }) => {
-  const first = date.slice(0, 7) + "-01";
+  const [first, setMonthStart] = useState(() => date.slice(0, 7) + "-01");
   const monthStart = new Date(first + "T12:00:00");
   const leadingDays = (monthStart.getDay() + 6) % 7;
   const monthDate = (offset: number) => {
@@ -31,9 +32,9 @@ export const MonthCalendar = ({ data, date, today, onSelect }: {
         <h2>{monthLabel.format(monthStart)}</h2>
         <div className={m.monthArrows}>
           <Button className={m.monthArrow} isIconOnly variant="secondary" aria-label="Предыдущий месяц"
-            onPress={() => onSelect(monthDate(-1))}><Icon name="back" /></Button>
+            onPress={() => setMonthStart(monthDate(-1))}><Icon name="back" /></Button>
           <Button className={m.monthArrow} isIconOnly variant="secondary" aria-label="Следующий месяц"
-            onPress={() => onSelect(monthDate(1))}><Icon name="chevron" /></Button>
+            onPress={() => setMonthStart(monthDate(1))}><Icon name="chevron" /></Button>
         </div>
       </div>
       <div className={m.monthGrid}>

@@ -1,6 +1,5 @@
 .tabs,
 .actions,
-.calendarControls,
 .sectionHeading,
 .row,
 .rowActions {
@@ -10,7 +9,6 @@
 
 .tabs,
 .actions,
-.calendarControls,
 .sectionHeading,
 .rowActions {
   flex-wrap: wrap;
@@ -159,14 +157,7 @@
   margin-left: 12px;
 }
 
-.calendarControls {
-  align-items: end;
-  justify-content: space-between;
-}
 
-.calendarControls > div {
-  margin: 0;
-}
 
 .stats {
   display: flex;
@@ -222,9 +213,6 @@
     margin: 8px -4px 0;
   }
 
-  .calendarControls > .actions {
-    margin-top: 10px;
-  }
 
   .confirm {
     width: 100%;
@@ -253,8 +241,7 @@
   margin-top: 16px;
 }
 
-.form label,
-.calendarControls label {
+.form label {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
@@ -310,51 +297,18 @@
   color: var(--danger);
 }
 
-.calendarControls {
-  justify-content: flex-start;
-  padding-block: 14px;
-}
 
-.calendarControls input {
-  padding-inline: 10px;
-}
 
-.calendarControls > div + div {
-  margin: 0 0 0 12px;
-}
 
-.calendarControls .dayButton {
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-}
 
-.calendarControls .actions > button {
-  min-height: 44px;
-}
 
-.calendarRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 14px;
-}
 
-.timed {
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-}
 
-.eventTime,
 .progress > span,
 .stats dd {
   font-variant-numeric: tabular-nums;
 }
 
-.eventTime {
-  align-self: start;
-  color: var(--muted);
-  font-weight: 600;
-  line-height: 1.5;
-}
 
 .rowActions .doneState,
 .rowActions .taskState {
@@ -414,29 +368,14 @@
     padding: 16px;
   }
 
-  .calendarControls > div {
-    flex: 1 0 100%;
-  }
 
-  .calendarControls > div + div {
-    margin: 8px 0 0;
-  }
 
   .rowText > a {
     font-size: 14px;
   }
 
-  .calendarRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
-  .timed {
-    grid-template-columns: 3.25rem minmax(0, 1fr);
-  }
 
-  .timed .rowActions {
-    grid-column: 2;
-  }
 }
 
 @media (max-width: 360px) {
@@ -603,10 +542,6 @@
   border-radius: var(--panel-radius);
 }
 
-.calendarLayout {
-  display: grid;
-  align-items: start;
-}
 
 .monthCalendar {
   padding: clamp(12px, 2.2vw, 22px);
@@ -689,12 +624,232 @@
   background: currentColor;
 }
 
-@media (min-width: 1100px) {
-  .calendarLayout {
-    grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr);
+
+.main .dayCalendar {
+  padding: 0;
+}
+
+.scheduleToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+
+.scheduleToolbar h2 {
+  margin: 0 12px 0 0;
+  font-size: 1.125rem;
+}
+
+.scheduleToolbar h2::first-letter {
+  text-transform: uppercase;
+}
+
+.scheduleActions {
+  display: flex;
+  align-items: center;
+}
+
+.scheduleActions .monthArrow {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.scheduleActions > button + button {
+  margin-left: 4px;
+}
+
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0 12px 8px;
+}
+
+.weekDay {
+  display: grid;
+  min-height: 54px;
+  place-content: center;
+  justify-items: center;
+  margin: 2px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.weekDay:hover,
+.weekDay[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.weekDay strong {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.weekDay[aria-current="date"] strong {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.weekDay[aria-pressed="true"] strong {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.datePicker,
+.allDay,
+.noEvents {
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+}
+
+.datePicker > summary {
+  width: fit-content;
+  min-height: 32px;
+  padding-block: 4px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.datePicker .monthCalendar {
+  max-width: 28rem;
+  margin: 8px 0 4px;
+}
+
+.allDay h3 {
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.noEvents {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.hourScroll {
+  --hour-height: 60px;
+  position: relative;
+  height: min(60dvh, 37rem);
+  min-height: 220px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+}
+
+.hourRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  min-height: var(--hour-height);
+}
+
+.hourLabel {
+  padding: 5px 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hourLabel[data-near-now] {
+  opacity: 0;
+}
+
+.hourContent {
+  position: relative;
+  min-width: 0;
+  border-top: 1px solid var(--border);
+}
+
+.hourEvents {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 3px 4px;
+}
+
+.hourEvents li + li,
+.allDay li + li {
+  margin-top: 4px;
+}
+
+.scheduleEvent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: var(--control-radius);
+  background: var(--accent-soft);
+}
+
+.scheduleEvent .rowText {
+  flex: 1 1 12rem;
+  padding-right: 4px;
+}
+
+.scheduleEvent .rowActions {
+  margin: 0;
+}
+
+.scheduleEvent time {
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowLine {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.nowLine time {
+  position: absolute;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 3px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .scheduleToolbar {
+    padding: 8px 12px;
   }
 
-  .agenda {
-    margin-left: 20px;
+  .scheduleToolbar h2 {
+    font-size: 1rem;
+  }
+
+  .scheduleActions .monthArrow {
+    width: 36px;
+  }
+
+  .scheduleActions > button:last-child {
+    padding-inline: 8px;
+  }
+
+  .weekStrip {
+    padding-inline: 6px;
+  }
+
+  .hourRow {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
   }
 }

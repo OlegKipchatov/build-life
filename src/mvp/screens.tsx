@@ -1,12 +1,13 @@
 import { Button } from "@heroui/react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
-import { Confirm, Field, NameForm, TaskForm, type Confirmation } from "./forms";
+import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
 import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
 import { useMvp } from "./store";
+import { DayTimeline } from "./DayTimeline";
 import { MonthCalendar } from "./MonthCalendar";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
@@ -267,63 +268,92 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
   );
 };
 
+const weekDayLabel = new Intl.DateTimeFormat("ru", { weekday: "short" });
+const fullDayLabel = new Intl.DateTimeFormat("ru", { dateStyle: "long" });
+const selectedDayLabel = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long" });
+
 export const Calendar = () => {
   const { data, update } = useMvp();
   const today = useToday();
   const date = getDay(useScreenSearch().day, today);
   const navigate = useNavigate();
+  const picker = useRef<HTMLDetailsElement>(null);
+  const selected = new Date(date + "T12:00:00");
+  const weekStart = shiftDate(date, -((selected.getDay() + 6) % 7));
   const entries = calendarEntries(data, date);
   const showDay = (day: string) => { void navigate({ to: "/calendar", search: { day } }); };
-  const groups = [
-    { title: "Весь день", entries: entries.filter(item => !item.time) },
-    { title: "По времени", entries: entries.filter(item => item.time) },
-  ];
+  const allDay = entries.filter(item => !item.time);
+  const timed = entries.filter(item => item.time);
+
+  const renderEntry = ({ goal, task, done, time }: (typeof entries)[number]) => (
+    <div className={m.scheduleEvent}>
+      <div className={m.rowText}>
+        {time && <time dateTime={time}>{time}</time>}
+        <strong>{task.name}</strong>
+        <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
+      </div>
+      <div className={m.rowActions}>
+        {!done && date <= today && goalStatus(goal) === "active" ? (
+          <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
+            onPress={() => update(next => {
+              const currentGoal = next.goals.find(item => item.id === goal.id);
+              const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
+              if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
+            })}>Выполнить</Button>
+        ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <Header title="Календарь" subtitle={displayDate(date)} />
-      <div className={m.calendarLayout}>
-        <MonthCalendar data={data} date={date} today={today} onSelect={showDay} />
-        <div className={m.agenda}>
-          <div className={`${s.panel} ${m.panel} ${m.calendarControls}`}>
-            <Field label="День">
-              {id => <input id={id} className={s.input} type="date" value={date}
-                onChange={event => { if (event.target.value) showDay(event.target.value); }} />}
-            </Field>
-            <div className={m.actions}>
-              <Button className={m.dayButton} variant="secondary" aria-label="Предыдущий день" onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
-              <Button variant="secondary" onPress={() => showDay(today)}>Сегодня</Button>
-              <Button className={m.dayButton} variant="secondary" aria-label="Следующий день" onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
-            </div>
+      <Header title="Календарь" />
+      <section className={`${s.panel} ${m.panel} ${m.dayCalendar}`} aria-label="Расписание дня">
+        <div className={m.scheduleToolbar}>
+          <h2>{selectedDayLabel.format(selected)}</h2>
+          <div className={m.scheduleActions}>
+            <Button className={m.monthArrow} isIconOnly variant="ghost" aria-label="Предыдущий день"
+              onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
+            <Button className={m.monthArrow} isIconOnly variant="ghost" aria-label="Следующий день"
+              onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
+            <Button variant="ghost" onPress={() => showDay(today)}>Сегодня</Button>
           </div>
-          {entries.length === 0 && <Empty>На этот день ничего не запланировано</Empty>}
-          {groups.filter(group => group.entries.length).map(group => (
-            <section className={`${s.panel} ${m.panel}`} key={group.title}>
-              <h2>{group.title}</h2>
-              <ul className={m.list}>
-                {group.entries.map(({ goal, task, done, time }) => (
-                  <li className={`${m.row} ${m.calendarRow} ${time ? m.timed : ""}`} key={task.id}>
-                    {time && <time className={m.eventTime}>{time}</time>}
-                    <div className={m.rowText}>
-                      <strong>{task.name}</strong>
-                      <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
-                    </div>
-                    <div className={m.rowActions}>
-                      {!done && date <= today && goalStatus(goal) === "active" ? (
-                        <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
-                          onPress={() => update(next => {
-                            const currentGoal = next.goals.find(item => item.id === goal.id);
-                            const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
-                            if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
-                          })}>Выполнить</Button>
-                      ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
         </div>
-      </div>
+        <div className={m.weekStrip} aria-label="Дни недели" role="group">
+          {Array.from({ length: 7 }, (_, index) => {
+            const day = shiftDate(weekStart, index);
+            const value = new Date(day + "T12:00:00");
+            return (
+              <button type="button" className={m.weekDay} key={day} aria-label={fullDayLabel.format(value)}
+                aria-pressed={day === date} aria-current={day === today ? "date" : undefined}
+                onClick={() => showDay(day)}>
+                <span>{weekDayLabel.format(value)}</span>
+                <strong>{value.getDate()}</strong>
+              </button>
+            );
+          })}
+        </div>
+        <details ref={picker} className={m.datePicker}>
+          <summary>Выбрать дату</summary>
+          <MonthCalendar key={date} data={data} date={date} today={today} onSelect={day => {
+            showDay(day);
+            if (picker.current) {
+              picker.current.open = false;
+              picker.current.querySelector("summary")?.focus();
+            }
+          }} />
+        </details>
+        {allDay.length > 0 && (
+          <section className={m.allDay} aria-labelledby="all-day-title">
+            <h3 id="all-day-title">Весь день</h3>
+            <ul className={m.list}>
+              {allDay.map(entry => <li key={entry.task.id}>{renderEntry(entry)}</li>)}
+            </ul>
+          </section>
+        )}
+        {entries.length === 0 && <p className={m.noEvents}>На этот день ничего не запланировано</p>}
+        <DayTimeline date={date} isToday={date === today} entries={timed} renderEntry={renderEntry} />
+      </section>
     </>
   );
 };
