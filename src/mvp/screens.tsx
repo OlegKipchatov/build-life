@@ -94,11 +94,14 @@ export const Goals = () => {
       {visible.length === 0 && <Empty>{tabs[tab].empty}</Empty>}
       <div className={m.goalList}>
         {visible.map(goal => (
-          <Link key={goal.id} className={`${s.panel} ${m.goalCard}`} to="/goals/$goalId"
+          <Link key={goal.id} className={m.goalCard} to="/goals/$goalId"
             params={{ goalId: goal.id }} search={{ tab }}>
-            <h2>{goal.name}</h2>
-            {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
+            <div className={m.goalName}>
+              <h2>{goal.name}</h2>
+              {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
+            </div>
             <GoalProgress goal={goal} />
+            <Icon name="chevron" />
           </Link>
         ))}
       </div>
@@ -231,7 +234,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
           <Header title={goal.name} back={back}
             subtitle={status === "archived" ? (goal.completedOn ? "В архиве · Завершена" : "В архиве · Не завершена")
               : status === "completed" ? "Завершена" : "Активная"} />
-          <section className={s.panel} aria-label="Прогресс и действия">
+          <section className={`${s.panel} ${m.panel} ${m.goalOverview}`} aria-label="Прогресс и действия">
             <GoalProgress goal={goal} />
             <div className={m.actions}>
               {active && <Button onPress={finishGoal}>Завершить цель</Button>}
@@ -241,7 +244,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
               <Button className={m.deleteAction} variant="ghost" onPress={removeGoal}>Удалить цель</Button>
             </div>
           </section>
-          <section className={s.panel} aria-label="Задачи цели">
+          <section className={`${s.panel} ${m.panel}`} aria-label="Задачи цели">
             <div className={m.sectionHeading}>
               <h2>Задачи</h2>
               {active && <CreateAction label="Добавить задачу" onPress={() => setEditor({})} />}
@@ -277,7 +280,7 @@ export const Calendar = () => {
   return (
     <>
       <Header title="Календарь" subtitle={displayDate(date)} />
-      <div className={`${s.panel} ${m.calendarControls}`}>
+      <div className={`${s.panel} ${m.panel} ${m.calendarControls}`}>
         <Field label="День">
           {id => <input id={id} className={s.input} type="date" value={date}
             onChange={event => { if (event.target.value) showDay(event.target.value); }} />}
@@ -290,7 +293,7 @@ export const Calendar = () => {
       </div>
       {entries.length === 0 && <Empty>На этот день ничего не запланировано</Empty>}
       {groups.filter(group => group.entries.length).map(group => (
-        <section className={s.panel} key={group.title}>
+        <section className={`${s.panel} ${m.panel}`} key={group.title}>
           <h2>{group.title}</h2>
           <ul className={m.list}>
             {group.entries.map(({ goal, task, done, time }) => (
@@ -326,7 +329,7 @@ export const Profile = () => {
   return (
     <>
       <Header title="Профиль" />
-      <section className={`${s.panel} ${m.profile}`}>
+      <section className={`${s.panel} ${m.panel} ${m.profile}`}>
         <h2>{data.name || "Пользователь"}</h2>
         <dl className={m.stats}>
           <div><dt>Дни отслеживания</dt><dd>{stats.days}</dd></div>

@@ -1,3 +1,5 @@
+import "@fontsource-variable/golos-text";
+import "@fontsource-variable/lora";
 import { Link, Outlet, createHashHistory, createRootRoute, createRoute, createRouter, RouterProvider, useLocation } from "@tanstack/react-router";
 import { Icon } from "../components/Icon";
 import { Calendar, GoalDetail, Goals, Profile, Settings } from "./screens";
@@ -24,9 +26,9 @@ const Shell = () => {
     </Link>
   ));
   return (
-    <div className={s.app}>
-      <aside className={s.sidebar}>
-        <Link to="/" className={s.brand}>
+    <div className={`${s.app} ${m.shell}`}>
+      <aside className={`${s.sidebar} ${m.sidebar}`}>
+        <Link to="/" className={`${s.brand} ${m.brand}`} aria-label="BuildLife" activeProps={{ "aria-current": false }}>
           <img src={`${import.meta.env.BASE_URL}buildlife-icon.png`} alt="" />
           <span>BuildLife</span>
         </Link>

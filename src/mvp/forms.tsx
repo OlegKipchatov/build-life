@@ -34,7 +34,7 @@ export const NameForm = ({ title, label, initial = "", submit = "Сохрани�
   return (
     <>
       <Header title={title} back={back} />
-      <form className={`${s.panel} ${m.form}`} noValidate onSubmit={event => {
+      <form className={`${s.panel} ${m.panel} ${m.form}`} noValidate onSubmit={event => {
         event.preventDefault();
         setChecked(true);
         if (name.trim()) save(name.trim());
@@ -70,7 +70,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
   return (
     <>
       <Header title={task ? "Редактирование задачи" : "Новая задача"} back={back} />
-      <form className={`${s.panel} ${m.form}`} noValidate onSubmit={event => {
+      <form className={`${s.panel} ${m.panel} ${m.form}`} noValidate onSubmit={event => {
         event.preventDefault();
         setChecked(true);
         if (name.trim() && (repeat === "once" || date)) save({ name: name.trim(), repeat, date, time });

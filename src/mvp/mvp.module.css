@@ -17,42 +17,83 @@
 }
 
 .tabs {
-  margin: 0 -4px 18px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
 }
 
 .tab {
-  padding: 10px 13px;
-  margin: 4px;
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 11px 14px;
+  border-bottom: 2px solid transparent;
   color: var(--muted);
 }
 
+.tab:hover,
 .tab[aria-current="page"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+}
+
+.tab[aria-current="page"] {
+  border-bottom-color: var(--accent);
   font-weight: 650;
 }
 
 .goalList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  column-gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.goalList:empty {
+  display: none;
 }
 
 .goalCard {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 24%, 13rem) auto;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  transition: background-color 160ms ease;
+}
+
+.goalCard + .goalCard {
+  border-top: 1px solid var(--border);
+}
+
+.goalCard:hover,
+.goalCard:focus-visible {
+  background: var(--accent-soft);
+}
+
+.goalName {
+  min-width: 0;
+  padding-right: 14px;
   overflow-wrap: anywhere;
 }
 
-.goalCard:hover {
-  border-color: var(--muted);
+.goalName h2 {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.goalCard > svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 12px;
+  color: var(--muted);
 }
 
 .progress > span {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   font-weight: 650;
+}
+
+.goalCard .progress > span {
+  font-size: 0.875rem;
+  text-align: right;
 }
 
 .actions {
@@ -399,11 +440,150 @@
 
 @media (max-width: 360px) {
   .tab {
-    padding-inline: 9px;
+    padding-inline: 8px;
     font-size: 14px;
   }
 
   .createAction {
     padding-inline: 10px;
+  }
+}
+
+.shell {
+  --background: #eeeee0;
+  --foreground: #202c24;
+  --surface: #faf9ef;
+  --surface-secondary: #e7e9d9;
+  --field-background: #fffef5;
+  --field-foreground: var(--foreground);
+  --muted: #526055;
+  --border: #cdd2bf;
+  --accent: #284736;
+  --accent-foreground: #fffef5;
+  --accent-soft: #e5edd4;
+  --focus: #497451;
+  --progress: #587d46;
+  --danger: #a52e38;
+  --ink-green: #172f25;
+  --lime: #d7ed85;
+  --mvp-heading: "Lora Variable", Georgia, serif;
+  font-family: "Golos Text Variable", sans-serif;
+  color: var(--foreground);
+  background:
+    repeating-linear-gradient(0deg, #263c2710 0 1px, transparent 1px 32px)
+      0 18px / 100% 160px no-repeat,
+    linear-gradient(165deg, #dce5ca, transparent 300px),
+    var(--background);
+}
+
+.shell .sidebar {
+  background: var(--ink-green);
+  color: #eef4df;
+}
+
+.sidebar .brand {
+  font-family: var(--mvp-heading);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+
+.sidebar nav a[aria-current="page"] {
+  background: var(--lime);
+  color: var(--ink-green);
+}
+
+.main > header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.main > header h1 {
+  font-family: var(--mvp-heading);
+  font-size: clamp(2.15rem, 4vw, 3.5rem);
+  font-weight: 570;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+}
+
+.main > header:has(> button:first-child) h1 {
+  font-size: clamp(1.7rem, 3.6vw, 2.95rem);
+}
+
+.main .panel,
+.shell .confirm {
+  border-radius: 6px;
+}
+
+.shell .createAction {
+  border-radius: 5px;
+}
+
+.goalOverview {
+  --surface: var(--ink-green);
+  --border: #436853;
+  --foreground: #f2f6e8;
+  --muted: #c7d7c7;
+  --accent: var(--lime);
+  --accent-foreground: var(--ink-green);
+  --progress: var(--lime);
+  --surface-secondary: #385044;
+  --danger: #ffb6b3;
+  color: var(--foreground);
+}
+
+.goalOverview .progress > span {
+  font-family: var(--mvp-heading);
+  font-size: 2.3rem;
+  line-height: 1.15;
+}
+
+.goalOverview .actions {
+  margin-top: 16px;
+}
+
+.profile h2 {
+  font-family: var(--mvp-heading);
+  font-size: 1.65rem;
+  font-weight: 550;
+}
+
+.stats dd {
+  font-family: var(--mvp-heading);
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main {
+    animation: open-journal 260ms ease-out both;
+  }
+}
+
+@keyframes open-journal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+  .goalCard {
+    grid-template-columns: minmax(0, 1fr) 4.875rem auto;
+    padding-inline: 10px;
+  }
+
+  .goalCard > svg {
+    margin-left: 7px;
+  }
+
+  .goalName {
+    padding-right: 9px;
+  }
+
+  .shell .confirm {
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goalCard {
+    transition: none;
   }
 }
