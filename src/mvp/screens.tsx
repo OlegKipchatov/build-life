@@ -7,6 +7,7 @@ import { dateKey, formatDate, uid } from "../model";
 import { Confirm, Field, NameForm, TaskForm, type Confirmation } from "./forms";
 import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
 import { useMvp } from "./store";
+import { MonthCalendar } from "./MonthCalendar";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
 
@@ -280,44 +281,49 @@ export const Calendar = () => {
   return (
     <>
       <Header title="Календарь" subtitle={displayDate(date)} />
-      <div className={`${s.panel} ${m.panel} ${m.calendarControls}`}>
-        <Field label="День">
-          {id => <input id={id} className={s.input} type="date" value={date}
-            onChange={event => { if (event.target.value) showDay(event.target.value); }} />}
-        </Field>
-        <div className={m.actions}>
-          <Button className={m.dayButton} variant="secondary" aria-label="Предыдущий день" onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
-          <Button variant="secondary" onPress={() => showDay(today)}>Сегодня</Button>
-          <Button className={m.dayButton} variant="secondary" aria-label="Следующий день" onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
+      <div className={m.calendarLayout}>
+        <MonthCalendar data={data} date={date} today={today} onSelect={showDay} />
+        <div className={m.agenda}>
+          <div className={`${s.panel} ${m.panel} ${m.calendarControls}`}>
+            <Field label="День">
+              {id => <input id={id} className={s.input} type="date" value={date}
+                onChange={event => { if (event.target.value) showDay(event.target.value); }} />}
+            </Field>
+            <div className={m.actions}>
+              <Button className={m.dayButton} variant="secondary" aria-label="Предыдущий день" onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
+              <Button variant="secondary" onPress={() => showDay(today)}>Сегодня</Button>
+              <Button className={m.dayButton} variant="secondary" aria-label="Следующий день" onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
+            </div>
+          </div>
+          {entries.length === 0 && <Empty>На этот день ничего не запланировано</Empty>}
+          {groups.filter(group => group.entries.length).map(group => (
+            <section className={`${s.panel} ${m.panel}`} key={group.title}>
+              <h2>{group.title}</h2>
+              <ul className={m.list}>
+                {group.entries.map(({ goal, task, done, time }) => (
+                  <li className={`${m.row} ${m.calendarRow} ${time ? m.timed : ""}`} key={task.id}>
+                    {time && <time className={m.eventTime}>{time}</time>}
+                    <div className={m.rowText}>
+                      <strong>{task.name}</strong>
+                      <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
+                    </div>
+                    <div className={m.rowActions}>
+                      {!done && date <= today && goalStatus(goal) === "active" ? (
+                        <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
+                          onPress={() => update(next => {
+                            const currentGoal = next.goals.find(item => item.id === goal.id);
+                            const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
+                            if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
+                          })}>Выполнить</Button>
+                      ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
       </div>
-      {entries.length === 0 && <Empty>На этот день ничего не запланировано</Empty>}
-      {groups.filter(group => group.entries.length).map(group => (
-        <section className={`${s.panel} ${m.panel}`} key={group.title}>
-          <h2>{group.title}</h2>
-          <ul className={m.list}>
-            {group.entries.map(({ goal, task, done, time }) => (
-              <li className={`${m.row} ${m.calendarRow} ${time ? m.timed : ""}`} key={task.id}>
-                {time && <time className={m.eventTime}>{time}</time>}
-                <div className={m.rowText}>
-                  <strong>{task.name}</strong>
-                  <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
-                </div>
-                <div className={m.rowActions}>
-                  {!done && date <= today && goalStatus(goal) === "active" ? (
-                    <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
-                      onPress={() => update(next => {
-                        const currentGoal = next.goals.find(item => item.id === goal.id);
-                        const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
-                        if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
-                      })}>Выполнить</Button>
-                  ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
     </>
   );
 };

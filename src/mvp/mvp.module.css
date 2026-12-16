@@ -39,7 +39,8 @@
 }
 
 .goalList {
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
 }
 
 .goalList:empty {
@@ -466,6 +467,8 @@
   --danger: #a52e38;
   --ink-green: #172f25;
   --lime: #d7ed85;
+  --panel-radius: 16px;
+  --control-radius: 10px;
   --mvp-heading: "Lora Variable", Georgia, serif;
   font-family: "Golos Text Variable", sans-serif;
   color: var(--foreground);
@@ -511,11 +514,11 @@
 
 .main .panel,
 .shell .confirm {
-  border-radius: 6px;
+  border-radius: var(--panel-radius);
 }
 
 .shell .createAction {
-  border-radius: 5px;
+  border-radius: var(--control-radius);
 }
 
 .goalOverview {
@@ -578,12 +581,120 @@
   }
 
   .shell .confirm {
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--panel-radius) var(--panel-radius) 0 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .goalCard {
     transition: none;
+  }
+}
+
+.goalCard:first-child {
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+}
+
+.goalCard:last-child {
+  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+}
+
+.goalCard:only-child {
+  border-radius: var(--panel-radius);
+}
+
+.calendarLayout {
+  display: grid;
+  align-items: start;
+}
+
+.monthCalendar {
+  padding: clamp(12px, 2.2vw, 22px);
+}
+
+.monthCalendar .monthToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.monthToolbar h2 {
+  margin: 0 8px 0 0;
+  font-size: 1rem;
+}
+
+.monthToolbar h2::first-letter {
+  text-transform: uppercase;
+}
+
+.monthArrows {
+  display: flex;
+}
+
+.monthArrows .monthArrow {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--control-radius);
+}
+
+.monthArrow + .monthArrow {
+  margin-left: 4px;
+}
+
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.weekday {
+  padding-block: 4px 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.monthDay {
+  position: relative;
+  min-height: 38px;
+  margin: 2px;
+  padding: 0 0 3px;
+  color: var(--foreground);
+  border-radius: var(--control-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.monthDay:hover {
+  background: var(--accent-soft);
+}
+
+.monthDay[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.monthDay[aria-pressed="true"] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: 650;
+}
+
+.eventDot {
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (min-width: 1100px) {
+  .calendarLayout {
+    grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr);
+  }
+
+  .agenda {
+    margin-left: 20px;
   }
 }
