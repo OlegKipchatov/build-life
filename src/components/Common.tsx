@@ -85,11 +85,7 @@ export const EntityLevel = ({ entity }: { entity: Entity }) => {
 export const Empty = ({ children }: { children: ReactNode }) => (
   <div className={s.empty}>{children}</div>
 );
-export const Menu = ({
-  items,
-  label,
-  fab = false,
-}: {
+type MenuProps = {
   items: {
     label: string;
     icon: string;
@@ -98,38 +94,42 @@ export const Menu = ({
   }[];
   label?: string;
   fab?: boolean;
-}) => {
-  const { ui } = useStore();
-  return (
-    <Dropdown>
-      <Dropdown.Trigger
-        className={fab ? s.fab : s.more}
-        aria-label={label || ui("Действия", "Actions")}
-      >
-        <Icon name={fab ? "plus" : "more"} />
-      </Dropdown.Trigger>
-      <Dropdown.Popover
-        className={s.menuPopover}
-        placement={fab ? "top end" : "bottom end"}
-      >
-        <Dropdown.Menu aria-label={label || ui("Действия", "Actions")}>
-          {items.map((item, i) => (
-            <Dropdown.Item
-              key={i}
-              id={String(i)}
-              textValue={item.label}
-              className={item.danger ? s.danger : ""}
-              onAction={item.action}
-            >
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
-  );
 };
+
+export const Menu = ({ label, ...props }: MenuProps) => {
+  const { ui } = useStore();
+  return <ActionMenu {...props} label={label || ui("Действия", "Actions")} />;
+};
+
+export const ActionMenu = ({ items, label, fab = false }: MenuProps & { label: string }) => (
+  <Dropdown>
+    <Dropdown.Trigger
+      className={fab ? s.fab : s.more}
+      aria-label={label}
+    >
+      <Icon name={fab ? "plus" : "more"} />
+    </Dropdown.Trigger>
+    <Dropdown.Popover
+      className={s.menuPopover}
+      placement={fab ? "top end" : "bottom end"}
+    >
+      <Dropdown.Menu aria-label={label}>
+        {items.map((item, i) => (
+          <Dropdown.Item
+            key={i}
+            id={String(i)}
+            textValue={item.label}
+            className={item.danger ? s.danger : ""}
+            onAction={item.action}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </Dropdown.Item>
+        ))}
+      </Dropdown.Menu>
+    </Dropdown.Popover>
+  </Dropdown>
+);
 export const EntityMenu = ({
   type,
   entity,
