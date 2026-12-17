@@ -133,6 +133,7 @@ describe("Расписание MVP", () => {
     const data = { name: "", goals: [target] };
     expect(calendarEntries(data, today).map(entry => entry.done)).toEqual([true]);
     expect(calendarEntries(data, "2026-12-04")).toEqual([]);
+    expect(recurringCompletion(target, today)).toBeUndefined();
     expect(recurringCompletion(target, "2026-12-04")).toBeUndefined();
 
     target.archivedOn = "2026-12-04";

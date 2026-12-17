@@ -69,19 +69,22 @@ export const nextOccurrence = (task: Task, today: string) => {
   return shiftDate(tomorrow, (period - journeyDays(task.date, tomorrow) % period) % period);
 };
 
+const scheduleStopped = (goal: Goal, date: string) =>
+  (goal.completedOn !== undefined && date >= goal.completedOn) ||
+  (goal.archivedOn !== undefined && date >= goal.archivedOn);
+
 const goalOccurrence = (goal: Goal, task: Task, date: string) => {
   const item = occurrence(task, date);
-  if (!item || (!item.done && ((goal.completedOn && date >= goal.completedOn) ||
-      (goal.archivedOn && date >= goal.archivedOn)))) return;
-  return item;
+  if (item?.done || !scheduleStopped(goal, date)) return item;
 };
 
 export const recurringCompletion = (goal: Goal, date: string) => {
+  if (scheduleStopped(goal, date)) return;
   let total = 0;
   let completed = 0;
   for (const task of goal.tasks) {
     if (task.repeat === "once") continue;
-    const item = goalOccurrence(goal, task, date);
+    const item = occurrence(task, date);
     if (!item) continue;
     total++;
     if (item.done) completed++;
