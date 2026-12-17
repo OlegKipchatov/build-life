@@ -120,7 +120,7 @@ export const TaskForm = ({ task, back, save, remove, createSeparate }: {
   );
 };
 
-export type Confirmation = { title: string; message: string; label: string; action: () => boolean };
+export type Confirmation = { warning?: boolean; title: string; message: string; label: string; action: () => boolean };
 
 export const Confirm = ({ confirmation, close }: { confirmation: Confirmation; close: () => void }) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -134,7 +134,7 @@ export const Confirm = ({ confirmation, close }: { confirmation: Confirmation; c
   return (
     <dialog ref={ref} className={m.confirm} aria-labelledby={id} onCancel={close}>
       <h2 id={id}>{confirmation.title}</h2>
-      <p>{confirmation.message}</p>
+      <p className={confirmation.warning ? m.warning : undefined}>{confirmation.warning && <span aria-hidden="true">⚠ </span>}{confirmation.message}</p>
       {failed && <p role="alert" className={m.fieldError}>Не удалось сохранить изменения.</p>}
       <div className={m.actions}>
         <Button autoFocus variant="secondary" onPress={close}>Отмена</Button>

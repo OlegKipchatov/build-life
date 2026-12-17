@@ -126,7 +126,7 @@ const TaskRow = ({ task, active, today, mark, edit }: {
   return (
     <li className={m.row}>
       <div className={m.rowText}>
-        <strong>{task.name}</strong>
+        <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
         {series && <span>{task.repeat === "daily" ? "Ежедневно" : "Еженедельно"} · с {displayDate(task.date)}</span>}
         {date && <span>{displayDate(date)}{time && ` · ${time}`}</span>}
         {series && task.completions.length > 0 && (
@@ -182,6 +182,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
         title: `Завершить «${goal.name}»?`,
         message: "У цели есть невыполненные задачи. Уже сохранённые отметки останутся в истории.",
         label: "Завершить цель",
+        warning: true,
         action: finish,
       });
     } else finish();
@@ -287,7 +288,7 @@ export const Calendar = () => {
     <div className={m.scheduleEvent}>
       <div className={m.rowText}>
         {time && <time dateTime={time}>{time}</time>}
-        <strong>{task.name}</strong>
+        <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
         <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
       </div>
       <div className={m.rowActions}>

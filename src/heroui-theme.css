@@ -1,0 +1,81 @@
+/* HeroUI consumes these aliases on the document root, including portals. */
+:root {
+  --background: var(--color-background);
+  --surface: var(--color-surface);
+  --foreground: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --accent: var(--color-accent);
+  --danger: var(--color-danger);
+  --focus: var(--color-focus-ring);
+  --border: var(--color-border);
+  --surface-secondary: var(--color-surface-hover);
+  --field-background: var(--color-surface);
+  --field-foreground: var(--color-text-primary);
+  --accent-foreground: var(--color-text-on-accent);
+  --default: var(--color-surface-hover);
+  --default-foreground: var(--color-text-primary);
+  --success: var(--color-success);
+  --success-foreground: var(--color-text-on-accent);
+  --warning: var(--color-warning);
+  --warning-foreground: var(--color-text-on-warning);
+  --danger-foreground: var(--color-text-on-danger);
+  --field-border: var(--color-border-control);
+  --field-placeholder: var(--color-text-secondary);
+  --overlay: var(--color-surface);
+  --overlay-foreground: var(--color-text-primary);
+  --surface-foreground: var(--color-text-primary);
+  --surface-secondary-foreground: var(--color-text-primary);
+  --separator: var(--color-border);
+  --separator-secondary: var(--color-border);
+  --separator-tertiary: var(--color-border);
+  --surface-shadow: 0 2px 4px var(--color-shadow);
+  --field-shadow: 0 1px 2px var(--color-shadow);
+  --overlay-shadow: 0 8px 24px var(--color-shadow);
+  --surface-tertiary: var(--color-surface-pressed);
+  --surface-tertiary-foreground: var(--color-text-primary);
+  --scrollbar-thumb: var(--color-border-control);
+  --scrollbar-track: var(--color-transparent);
+  --accent-hover: var(--color-accent-hover);
+  --danger-hover: var(--color-danger-hover);
+  --default-hover: var(--color-surface-pressed);
+  --segment: var(--color-surface);
+  --segment-foreground: var(--color-text-primary);
+  --link: var(--color-accent);
+  --backdrop: var(--color-overlay);
+  --background-secondary: var(--color-surface-hover);
+  --background-tertiary: var(--color-surface-pressed);
+  --background-inverse: var(--color-text-primary);
+  --surface-hover: var(--color-surface-hover);
+  --success-hover: var(--color-accent-hover);
+  --warning-hover: var(--color-warning-hover);
+  --field-hover: var(--color-surface-hover);
+  --field-focus: var(--color-surface);
+  --field-border-hover: var(--color-border-control);
+  --field-border-focus: var(--color-focus-ring);
+  --border-secondary: var(--color-border);
+  --border-tertiary: var(--color-border-control);
+  --default-soft: var(--color-surface-hover);
+  --default-soft-hover: var(--color-surface-hover);
+  --default-soft-foreground: var(--color-text-primary);
+  --danger-soft: var(--color-danger-subtle);
+  --danger-soft-hover: var(--color-danger-subtle);
+  --danger-soft-foreground: var(--color-danger);
+  --success-soft: var(--color-accent-subtle);
+  --success-soft-hover: var(--color-accent-subtle);
+  --success-soft-foreground: var(--color-success);
+  --accent-soft: var(--color-accent-subtle);
+  --accent-soft-hover: var(--color-accent-subtle);
+  --accent-soft-foreground: var(--color-accent);
+  --warning-soft: var(--color-warning-subtle);
+  --warning-soft-hover: var(--color-warning-subtle);
+  --warning-soft-foreground: var(--color-warning);
+}
+.button--secondary { --button-fg: var(--color-text-primary); }
+.button--primary { --button-bg-pressed: var(--color-accent-pressed); }
+.button--danger { --button-bg-pressed: var(--color-danger-pressed); }
+.button:is(:disabled, [aria-disabled="true"]) {
+  background: var(--color-surface-disabled);
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
+:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
