@@ -1,19 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { calendarEntries, complete, editTask, nextOccurrence, occurrence, profileStats, progress, readData, saveData, STORAGE_KEY, type Goal, type Repeat, type Task } from "../src/mvp/model";
+import { calendarEntries, complete, completeGoal, editTask, goalProgress, goalStatus, nextOccurrence, occurrence, profileStats, readData, recurringCompletion, saveData, undoCompletion, STORAGE_KEY, type Goal, type Repeat, type Task } from "../src/mvp/model";
 
 const task = (id: string, repeat: Repeat = "once", date = "", time = ""): Task =>
   ({ id, name: id, repeat, date, time, completions: [] });
 const goal = (...tasks: Task[]): Goal => ({ id: "goal", name: "Цель", tasks });
 
 describe("Прогресс и статистика MVP", () => {
-  it("Учитывает выполненную серию один раз", () => {
-    const one = task("one");
-    const twice = task("daily", "daily", "2026-12-01");
-    const target = goal(one, task("two"), twice);
-    complete(target, one, "2026-12-03");
-    complete(target, twice, "2026-12-03", "2026-12-01");
-    complete(target, twice, "2026-12-03", "2026-12-02");
-    expect(progress(target)).toBe(67);
+  it("Считает только разовые задачи в смешанной цели", () => {
+    const daily = task("daily", "daily", "2026-12-01");
+    const target = goal(task("one"), task("two"), task("three"), task("four"), daily);
+    complete(target, target.tasks[0], "2026-12-03");
+    complete(target, target.tasks[1], "2026-12-03");
+    expect(goalProgress(target)).toEqual({ completed: 2, total: 4, percent: 50 });
+
+    complete(target, daily, "2026-12-03");
+    expect(goalProgress(target)).toEqual({ completed: 2, total: 4, percent: 50 });
+    undoCompletion(target, daily, "2026-12-03");
+    expect(goalProgress(target)?.percent).toBe(50);
+  });
+
+  it("Не рассчитывает процент пустой цели и цели только с повторениями", () => {
+    const daily = task("daily", "daily", "2026-12-01");
+    const target = goal(daily);
+    complete(target, daily, "2026-12-03");
+    expect(goalProgress(goal())).toBeUndefined();
+    expect(goalProgress(target)).toBeUndefined();
+    expect(goalStatus(target)).toBe("active");
+  });
+
+  it("Пересчитывает прогресс при добавлении, удалении и отмене разовых задач", () => {
+    const today = "2026-12-03";
+    const first = task("first");
+    const target = goal(first);
+    expect(goalProgress(target)?.percent).toBe(0);
+    complete(target, first, today);
+    expect(goalProgress(target)?.percent).toBe(100);
+    expect(goalStatus(target)).toBe("active");
+
+    const second = task("second");
+    target.tasks.push(second);
+    expect(goalProgress(target)?.percent).toBe(50);
+    undoCompletion(target, first, today);
+    expect(goalProgress(target)?.percent).toBe(0);
+    complete(target, first, today);
+    target.tasks = target.tasks.filter(item => item !== second);
+    expect(goalProgress(target)?.percent).toBe(100);
   });
 
   it("Считает завершённую архивную цель и сохраняет отсчёт после её удаления", () => {
@@ -59,16 +90,54 @@ describe("Расписание MVP", () => {
     )).toEqual([[{ done: true, time: "09:00" }], [{ done: true, time: "09:00" }], [{ done: false, time: "18:00" }]]);
   });
 
-  it("Скрывает невыполненные экземпляры с даты закрытия и сохраняет выполненные", () => {
+  it("Считает только экземпляры выбранного дня и хранит отметки отдельно", () => {
+    const today = "2026-12-08";
+    const yesterday = "2026-12-07";
+    const tomorrow = "2026-12-09";
+    const daily = task("daily", "daily", "2026-12-01");
+    const weekly = task("weekly", "weekly", "2026-12-01");
+    const third = task("third", "daily", today);
+    const future = task("future", "daily", "2026-12-10");
+    const target = goal(daily, weekly, third, future, task("once", "once", today));
+    expect(recurringCompletion(goal(weekly, future), tomorrow)).toBeUndefined();
+    complete(target, daily, today, yesterday);
+    complete(target, daily, today);
+    expect(recurringCompletion(target, today)).toEqual({ completed: 1, total: 3, allDone: false });
+    expect(recurringCompletion(target, tomorrow)).toEqual({ completed: 0, total: 2, allDone: false });
+    expect(occurrence(daily, yesterday)?.done).toBe(true);
+    complete(target, weekly, today);
+    complete(target, third, today);
+    expect(recurringCompletion(target, today)).toEqual({ completed: 3, total: 3, allDone: true });
+    expect(goalStatus(target)).toBe("active");
+
+    undoCompletion(target, daily, today, yesterday);
+    expect(recurringCompletion(target, yesterday)).toEqual({ completed: 0, total: 1, allDone: false });
+    expect(recurringCompletion(target, today)?.allDone).toBe(true);
+    undoCompletion(target, third, today);
+    expect(recurringCompletion(target, today)).toEqual({ completed: 2, total: 3, allDone: false });
+    expect(goalProgress(target)?.percent).toBe(0);
+  });
+
+  it("Закрывает цель явно, скрывает будущие экземпляры и сохраняет историю без новых отметок", () => {
+    const today = "2026-12-03";
     const series = task("daily", "daily", "2026-12-01");
-    const target = goal(series);
-    complete(target, series, "2026-12-03");
-    target.completedOn = "2026-12-03";
-    target.archivedOn = "2026-12-04";
+    const second = task("second", "daily", "2026-12-01");
+    const once = task("once");
+    const target = goal(series, second, once);
+    complete(target, series, today);
+    const previous = structuredClone(target.tasks);
+    completeGoal(target, today);
+    expect(goalStatus(target)).toBe("completed");
+    expect(goalProgress(target)?.percent).toBe(0);
+    expect(target.tasks).toEqual(previous);
     const data = { name: "", goals: [target] };
-    expect(["2026-12-02", "2026-12-03", "2026-12-04"].map(date =>
-      calendarEntries(data, date).map(entry => entry.done),
-    )).toEqual([[false], [true], []]);
+    expect(calendarEntries(data, today).map(entry => entry.done)).toEqual([true]);
+    expect(calendarEntries(data, "2026-12-04")).toEqual([]);
+    expect(recurringCompletion(target, "2026-12-04")).toBeUndefined();
+
+    target.archivedOn = "2026-12-04";
+    undoCompletion(target, series, today);
+    expect(calendarEntries(data, today)[0]?.done).toBe(true);
   });
 
   it("Оставляет выполненную разовую задачу на исходной дате при редактировании", () => {
@@ -103,11 +172,16 @@ describe("Локальные данные MVP", () => {
       setItem: (key: string, value: string) => { records.set(key, value); },
     };
     const item = task("one");
-    const target = goal(item);
+    const series = task("daily", "daily", "2026-12-01");
+    const target = goal(item, series);
     complete(target, item, "2026-12-03");
+    complete(target, series, "2026-12-03");
     expect(readData(storage)).toEqual({ name: "", goals: [] });
     saveData(storage, data => { data.goals.push(target); });
-    expect([progress(readData(storage).goals[0]), records.get("buildlife-v1")]).toEqual([
+    const restored = readData(storage).goals[0];
+    expect(recurringCompletion(restored, "2026-12-03")).toEqual({ completed: 1, total: 1, allDone: true });
+    expect(recurringCompletion(restored, "2026-12-04")?.completed).toBe(0);
+    expect([goalProgress(restored)?.percent, records.get("buildlife-v1")]).toEqual([
       100, '{"name":"Старое имя","tasks":[]}',
     ]);
   });

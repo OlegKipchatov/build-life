@@ -95,6 +95,22 @@
   text-align: right;
 }
 
+.cardMetrics {
+  min-width: 0;
+  text-align: right;
+}
+
+.oneTimeCount,
+.todayCompletion {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress + .todayCompletion {
+  margin-top: 8px;
+}
+
 .actions {
   margin: 14px -4px -4px;
 }
@@ -210,6 +226,7 @@
   }
 
   .rowActions {
+    justify-content: flex-start;
     margin: 8px -4px 0;
   }
 
@@ -478,7 +495,7 @@
 
 @media (max-width: 560px) {
   .goalCard {
-    grid-template-columns: minmax(0, 1fr) 4.875rem auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) auto;
     padding-inline: 10px;
   }
 

@@ -25,10 +25,13 @@ export const goalStatus = (goal: Goal) =>
 
 export const hasCompletion = (task: Task) => task.completions.length > 0;
 
-export const progress = (goal: Goal) =>
-  goal.completedOn ? 100 : goal.tasks.length
-    ? Math.round(100 * goal.tasks.filter(hasCompletion).length / goal.tasks.length)
-    : 0;
+export const goalProgress = (goal: Goal) => {
+  const tasks = goal.tasks.filter(task => task.repeat === "once");
+  const total = tasks.length;
+  if (!total) return;
+  const completed = tasks.filter(hasCompletion).length;
+  return { completed, total, percent: 100 * (completed / total) };
+};
 
 export const profileStats = (data: Data, today: string) => {
   const closed = data.goals.filter(goal => goal.completedOn).length;
@@ -36,7 +39,7 @@ export const profileStats = (data: Data, today: string) => {
   return {
     closed,
     percent: active.length
-      ? Math.round(active.reduce((sum, goal) => sum + progress(goal), 0) / active.length)
+      ? Math.round(active.reduce((sum, goal) => sum + (goalProgress(goal)?.percent ?? 0), 0) / active.length)
       : 0,
     days: data.firstGoalOn && today >= data.firstGoalOn
       ? journeyDays(data.firstGoalOn, today) + 1 : 0,
@@ -66,14 +69,35 @@ export const nextOccurrence = (task: Task, today: string) => {
   return shiftDate(tomorrow, (period - journeyDays(task.date, tomorrow) % period) % period);
 };
 
+const goalOccurrence = (goal: Goal, task: Task, date: string) => {
+  const item = occurrence(task, date);
+  if (!item || (!item.done && ((goal.completedOn && date >= goal.completedOn) ||
+      (goal.archivedOn && date >= goal.archivedOn)))) return;
+  return item;
+};
+
+export const recurringCompletion = (goal: Goal, date: string) => {
+  let total = 0;
+  let completed = 0;
+  for (const task of goal.tasks) {
+    if (task.repeat === "once") continue;
+    const item = goalOccurrence(goal, task, date);
+    if (!item) continue;
+    total++;
+    if (item.done) completed++;
+  }
+  return total ? { completed, total, allDone: completed === total } : undefined;
+};
+
 export const calendarEntries = (data: Data, date: string) =>
   data.goals.flatMap(goal => goal.tasks.flatMap(task => {
-    const item = occurrence(task, date);
-    if (!item) return [];
-    if (!item.done && ((goal.completedOn && date >= goal.completedOn) ||
-        (goal.archivedOn && date >= goal.archivedOn))) return [];
-    return [{ ...item, goal, task }];
+    const item = goalOccurrence(goal, task, date);
+    return item ? [{ ...item, goal, task }] : [];
   })).sort((a, b) => a.time.localeCompare(b.time));
+
+export const completeGoal = (goal: Goal, today: string) => {
+  if (goalStatus(goal) === "active") goal.completedOn = today;
+};
 
 export const complete = (goal: Goal, task: Task, today: string, calendarDate?: string) => {
   if (goalStatus(goal) !== "active" || (calendarDate && calendarDate > today)) return;
@@ -83,6 +107,12 @@ export const complete = (goal: Goal, task: Task, today: string, calendarDate?: s
   }
   const item = occurrence(task, calendarDate ?? today);
   if (item && !item.done) task.completions.push({ date: item.date, time: item.time });
+};
+
+export const undoCompletion = (goal: Goal, task: Task, today: string, calendarDate?: string) => {
+  if (goalStatus(goal) !== "active" || (calendarDate && calendarDate > today)) return;
+  const date = calendarDate ?? (task.repeat === "once" ? undefined : today);
+  task.completions = date === undefined ? [] : task.completions.filter(item => item.date !== date);
 };
 
 export const editTask = (task: Task, draft: TaskDraft) => {

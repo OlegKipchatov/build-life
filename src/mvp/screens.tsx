@@ -7,7 +7,7 @@ import { Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
 import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
-import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
+import { calendarEntries, complete, completeGoal, editTask, goalProgress, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, recurringCompletion, shiftDate, undoCompletion, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
 import { useMvp } from "./store";
 import { DayTimeline } from "./DayTimeline";
 import s from "../App.module.css";
@@ -30,12 +30,21 @@ const getDay = (value: unknown, fallback: string) => {
 const useToday = () => {
   const [today, setToday] = useState(() => dateKey());
   useEffect(() => {
-    const refresh = () => setToday(dateKey());
-    const timer = window.setInterval(refresh, 15_000);
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setToday(dateKey(now));
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = window.setTimeout(refresh, Math.min(15_000, midnight.getTime() - now.getTime()));
+    };
+    refresh();
     window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       window.removeEventListener("focus", refresh);
-      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.clearTimeout(timer);
     };
   }, []);
   return today;
@@ -57,16 +66,33 @@ const TaskState = ({ done, label }: { done: boolean; label: string }) => (
   </span>
 );
 
-const GoalProgress = ({ goal }: { goal: Goal }) => (
-  <div className={m.progress}>
-    <span>{progress(goal)}%</span>
-    <Progress label="Прогресс цели" value={progress(goal)} />
-  </div>
-);
+const GoalProgress = ({ goal }: { goal: Goal }) => {
+  const progress = goalProgress(goal);
+  if (!progress) return null;
+  const { completed, total, percent } = progress;
+  return (
+    <div className={m.progress}>
+      <span>{Math.round(percent)}%</span>
+      <Progress label="Прогресс цели" value={percent} />
+      <p className={m.oneTimeCount}>{completed} из {total} разовых задач</p>
+    </div>
+  );
+};
+
+const TodayCompletion = ({ goal, today }: { goal: Goal; today: string }) => {
+  const summary = recurringCompletion(goal, today);
+  if (!summary) return null;
+  return (
+    <p className={m.todayCompletion}>
+      {summary.allDone ? "Сегодня всё выполнено" : `Сегодня: ${summary.completed} из ${summary.total}`}
+    </p>
+  );
+};
 
 export const Goals = () => {
   const { data, update } = useMvp();
   const tab = getTab(useScreenSearch().tab);
+  const today = useToday();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const visible = data.goals.filter(goal => goalStatus(goal) === tab);
@@ -103,7 +129,10 @@ export const Goals = () => {
               <h2>{goal.name}</h2>
               {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
             </div>
-            <GoalProgress goal={goal} />
+            <div className={m.cardMetrics}>
+              <GoalProgress goal={goal} />
+              <TodayCompletion goal={goal} today={today} />
+            </div>
             <Icon name="chevron" />
           </Link>
         ))}
@@ -112,19 +141,23 @@ export const Goals = () => {
   );
 };
 
-const TaskRow = ({ task, active, today, mark, edit }: {
+const TaskRow = ({ task, active, today, mark, undo, edit }: {
   task: Task;
   active: boolean;
   today: string;
   mark: () => void;
+  undo: () => void;
   edit: () => void;
 }) => {
   const series = task.repeat !== "once";
-  const todayItem = series ? occurrence(task, today) : undefined;
-  const date = series ? todayItem?.date ?? nextOccurrence(task, today) : task.date;
+  const todayItem = series && active ? occurrence(task, today) : undefined;
+  const date = series ? todayItem?.date ?? (active ? nextOccurrence(task, today) : undefined) : task.date;
   const time = todayItem?.time ?? task.time;
-  const done = series && active ? !!todayItem?.done : hasCompletion(task);
+  const done = series ? !!todayItem?.done : hasCompletion(task);
   const canComplete = active && !done && (!series || !!todayItem);
+  const stateLabel = done ? "Выполнено" : series
+    ? active ? "Сегодня без повтора" : "Серия остановлена"
+    : "Не выполнено";
   return (
     <li className={m.row}>
       <div className={m.rowText}>
@@ -144,7 +177,8 @@ const TaskRow = ({ task, active, today, mark, edit }: {
       </div>
       <div className={m.rowActions}>
         {canComplete ? <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`} onPress={mark}>Выполнить</Button>
-          : <TaskState done={done} label={done ? "Выполнено" : series && !todayItem && active ? "Сегодня без повтора" : "Не выполнено"} />}
+          : <TaskState done={done} label={stateLabel} />}
+        {active && done && <Button size="sm" variant="ghost" aria-label={`Отменить выполнение: ${task.name}`} onPress={undo}>Отменить</Button>}
         {active && <Button size="sm" variant="ghost" aria-label={`Изменить: ${task.name}`} onPress={edit}>Изменить</Button>}
       </div>
     </li>
@@ -177,12 +211,12 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
     action(target);
   });
 
-  const finish = () => change(target => { target.completedOn = dateKey(); }, true);
+  const finish = () => change(target => completeGoal(target, dateKey()), true);
   const finishGoal = () => {
-    if (goal.tasks.some(task => !hasCompletion(task))) {
+    if (goal.tasks.some(task => task.repeat !== "once" || !hasCompletion(task))) {
       setConfirmation({
         title: `Завершить «${goal.name}»?`,
-        message: "У цели есть невыполненные задачи. Уже сохранённые отметки останутся в истории.",
+        message: "У цели есть незавершённые задачи или активные повторения. Сохранённые отметки останутся в истории.",
         label: "Завершить цель",
         warning: true,
         action: finish,
@@ -240,6 +274,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
               : status === "completed" ? "Завершена" : "Активная"} />
           <section className={`${s.panel} ${m.panel} ${m.goalOverview}`} aria-label="Прогресс и действия">
             <GoalProgress goal={goal} />
+            <TodayCompletion goal={goal} today={today} />
             <div className={m.actions}>
               {active && <Button onPress={finishGoal}>Завершить цель</Button>}
               {goal.archivedOn
@@ -258,7 +293,11 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
               {goal.tasks.map(task => <TaskRow key={task.id} task={task} active={active} today={today}
                 mark={() => change(target => {
                   const current = target.tasks.find(item => item.id === task.id);
-                  if (current) complete(target, current, dateKey());
+                  if (current) complete(target, current, dateKey(), current.repeat === "once" ? undefined : today);
+                }, true)}
+                undo={() => change(target => {
+                  const current = target.tasks.find(item => item.id === task.id);
+                  if (current) undoCompletion(target, current, dateKey(), current.repeat === "once" ? undefined : today);
                 }, true)}
                 edit={() => setEditor({ id: task.id })} />)}
             </ul>
@@ -287,25 +326,36 @@ export const Calendar = () => {
   const allDay = entries.filter(item => !item.time);
   const timed = entries.filter(item => item.time);
 
-  const renderEntry = ({ goal, task, done, time }: (typeof entries)[number]) => (
-    <div className={m.scheduleEvent}>
-      <div className={m.rowText}>
-        {time && <time dateTime={time}>{time}</time>}
-        <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
-        <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
+  const renderEntry = ({ goal, task, done, time }: (typeof entries)[number]) => {
+    const canChange = date <= today && goalStatus(goal) === "active";
+    const changeCompletion = () => update(next => {
+      const currentGoal = next.goals.find(item => item.id === goal.id);
+      const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
+      if (currentGoal && currentTask) {
+        const action = done ? undoCompletion : complete;
+        action(currentGoal, currentTask, dateKey(), date);
+      }
+    });
+    return (
+      <div className={m.scheduleEvent}>
+        <div className={m.rowText}>
+          {time && <time dateTime={time}>{time}</time>}
+          <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
+          <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
+        </div>
+        <div className={m.rowActions}>
+          {canChange && !done ? (
+            <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
+              onPress={changeCompletion}>Выполнить</Button>
+          ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
+          {canChange && done && (
+            <Button size="sm" variant="ghost" aria-label={`Отменить выполнение: ${task.name}`}
+              onPress={changeCompletion}>Отменить</Button>
+          )}
+        </div>
       </div>
-      <div className={m.rowActions}>
-        {!done && date <= today && goalStatus(goal) === "active" ? (
-          <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
-            onPress={() => update(next => {
-              const currentGoal = next.goals.find(item => item.id === goal.id);
-              const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
-              if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
-            })}>Выполнить</Button>
-        ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
