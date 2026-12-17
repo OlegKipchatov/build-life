@@ -1,0 +1,376 @@
+import { Button } from "@heroui/react";
+import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Empty, Header, Progress } from "../components/Common";
+import { Icon } from "../components/Icon";
+import { dateKey, formatDate, uid } from "../model";
+import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
+import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
+import { useMvp } from "./store";
+import { DayTimeline } from "./DayTimeline";
+import s from "../App.module.css";
+import m from "./mvp.module.css";
+
+const tabs = {
+  active: { label: "Активные", empty: "Активных целей пока нет" },
+  completed: { label: "Завершённые", empty: "Завершённых целей пока нет" },
+  archived: { label: "Архив", empty: "В архиве пока нет целей" },
+} as const;
+type Tab = keyof typeof tabs;
+const getTab = (tab: unknown): Tab => tab === "archived" || tab === "completed" ? tab : "active";
+const displayDate = (date: string) => formatDate(date, "ru");
+
+const getDay = (value: unknown, fallback: string) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
+  return dateKey(new Date(value + "T12:00:00")) === value ? value : fallback;
+};
+
+const useToday = () => {
+  const [today, setToday] = useState(() => dateKey());
+  useEffect(() => {
+    const refresh = () => setToday(dateKey());
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+    };
+  }, []);
+  return today;
+};
+
+const useScreenSearch = () => useLocation().search as { tab?: unknown; day?: unknown; from?: unknown };
+
+const CreateAction = ({ label, onPress }: { label: string; onPress: () => void }) => (
+  <Button className={m.createAction} onPress={onPress}>
+    <Icon name="plus" />
+    {label}
+  </Button>
+);
+
+const TaskState = ({ done, label }: { done: boolean; label: string }) => (
+  <span className={done ? m.doneState : m.taskState}>
+    {done && <Icon name="check" />}
+    {label}
+  </span>
+);
+
+const GoalProgress = ({ goal }: { goal: Goal }) => (
+  <div className={m.progress}>
+    <span>{progress(goal)}%</span>
+    <Progress label="Прогресс цели" value={progress(goal)} />
+  </div>
+);
+
+export const Goals = () => {
+  const { data, update } = useMvp();
+  const tab = getTab(useScreenSearch().tab);
+  const navigate = useNavigate();
+  const [creating, setCreating] = useState(false);
+  const visible = data.goals.filter(goal => goalStatus(goal) === tab);
+  if (creating) return (
+    <NameForm title="Новая цель" label="Название цели" submit="Создать" back={() => setCreating(false)} save={name => {
+      const id = uid();
+      if (update(next => {
+        next.firstGoalOn ??= dateKey();
+        next.goals.push({ id, name, tasks: [] });
+      })) {
+        setCreating(false);
+        void navigate({ to: "/goals/$goalId", params: { goalId: id }, search: { tab } });
+      }
+    }} />
+  );
+  return (
+    <>
+      <Header title="Цели">
+        <CreateAction label="Создать цель" onPress={() => setCreating(true)} />
+      </Header>
+      <nav aria-label="Список целей" className={m.tabs}>
+        {(Object.keys(tabs) as Tab[]).map(key => (
+          <Link key={key} to="/" search={{ tab: key }} className={m.tab} aria-current={tab === key ? "page" : false}>
+            {tabs[key].label}
+          </Link>
+        ))}
+      </nav>
+      {visible.length === 0 && <Empty>{tabs[tab].empty}</Empty>}
+      <div className={m.goalList}>
+        {visible.map(goal => (
+          <Link key={goal.id} className={m.goalCard} to="/goals/$goalId"
+            params={{ goalId: goal.id }} search={{ tab }}>
+            <div className={m.goalName}>
+              <h2>{goal.name}</h2>
+              {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
+            </div>
+            <GoalProgress goal={goal} />
+            <Icon name="chevron" />
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+};
+
+const TaskRow = ({ task, active, today, mark, edit }: {
+  task: Task;
+  active: boolean;
+  today: string;
+  mark: () => void;
+  edit: () => void;
+}) => {
+  const series = task.repeat !== "once";
+  const todayItem = series ? occurrence(task, today) : undefined;
+  const date = series ? todayItem?.date ?? nextOccurrence(task, today) : task.date;
+  const time = todayItem?.time ?? task.time;
+  const done = series && active ? !!todayItem?.done : hasCompletion(task);
+  const canComplete = active && !done && (!series || !!todayItem);
+  return (
+    <li className={m.row}>
+      <div className={m.rowText}>
+        <strong>{task.name}</strong>
+        {series && <span>{task.repeat === "daily" ? "Ежедневно" : "Еженедельно"} · с {displayDate(task.date)}</span>}
+        {date && <span>{displayDate(date)}{time && ` · ${time}`}</span>}
+        {series && task.completions.length > 0 && (
+          <details className={m.history}>
+            <summary>Выполнено повторений — {task.completions.length}</summary>
+            <ul>
+              {[...task.completions].sort((a, b) => a.date.localeCompare(b.date)).map(item => (
+                <li key={item.date}>{displayDate(item.date)}{item.time && ` · ${item.time}`}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+      <div className={m.rowActions}>
+        {canComplete ? <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`} onPress={mark}>Выполнить</Button>
+          : <TaskState done={done} label={done ? "Выполнено" : series && !todayItem && active ? "Сегодня без повтора" : "Не выполнено"} />}
+        {active && <Button size="sm" variant="ghost" aria-label={`Изменить: ${task.name}`} onPress={edit}>Изменить</Button>}
+      </div>
+    </li>
+  );
+};
+
+export const GoalDetail = () => {
+  const { goalId } = useParams({ strict: false }) as { goalId: string };
+  return <GoalPage key={goalId} goalId={goalId} />;
+};
+
+const GoalPage = ({ goalId }: { goalId: string }) => {
+  const { data, update } = useMvp();
+  const { tab, day, from } = useScreenSearch();
+  const navigate = useNavigate();
+  const today = useToday();
+  const [editor, setEditor] = useState<{ id?: string } | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const goal = data.goals.find(item => item.id === goalId);
+  const back = () => {
+    if (from === "calendar") void navigate({ to: "/calendar", search: { day: getDay(day, today) } });
+    else void navigate({ to: "/", search: { tab: getTab(tab) } });
+  };
+  if (!goal) return <><Header title="Цель не найдена" /><Link to="/">К списку целей</Link></>;
+  const status = goalStatus(goal);
+  const active = status === "active";
+  const change = (action: (target: Goal) => void, onlyActive = false) => update(next => {
+    const target = next.goals.find(item => item.id === goalId);
+    if (!target || (onlyActive && goalStatus(target) !== "active")) throw new Error("Goal unavailable");
+    action(target);
+  });
+
+  const finish = () => change(target => { target.completedOn = dateKey(); }, true);
+  const finishGoal = () => {
+    if (goal.tasks.some(task => !hasCompletion(task))) {
+      setConfirmation({
+        title: `Завершить «${goal.name}»?`,
+        message: "У цели есть невыполненные задачи. Уже сохранённые отметки останутся в истории.",
+        label: "Завершить цель",
+        action: finish,
+      });
+    } else finish();
+  };
+
+  const removeGoal = () => setConfirmation({
+    title: `Удалить «${goal.name}»?`,
+    message: "Будут удалены цель, её задачи, расписания и все отметки выполнения.",
+    label: "Удалить цель",
+    action: () => {
+      if (!update(next => { next.goals = next.goals.filter(item => item.id !== goalId); })) return false;
+      void navigate({ to: "/", search: { tab: getTab(tab) } });
+      return true;
+    },
+  });
+
+  const edited = goal.tasks.find(task => task.id === editor?.id);
+  const closeEditor = () => setEditor(null);
+  const saveTask = (draft: TaskDraft) => {
+    const ok = change(target => {
+      if (!editor?.id) {
+        target.tasks.push({ ...draft, id: uid(), completions: [] });
+        return;
+      }
+      const task = target.tasks.find(item => item.id === editor.id);
+      if (!task) throw new Error("Task unavailable");
+      editTask(task, draft);
+    }, true);
+    if (ok) closeEditor();
+  };
+
+  const removeTask = (task: Task) => setConfirmation({
+    title: `Удалить «${task.name}»?`,
+    message: task.repeat === "once" ? "Задача и её отметка выполнения будут удалены."
+      : "Будут удалены все экземпляры серии, включая выполненные.",
+    label: "Удалить задачу",
+    action: () => {
+      const ok = change(target => { target.tasks = target.tasks.filter(item => item.id !== task.id); }, true);
+      if (ok) closeEditor();
+      return ok;
+    },
+  });
+
+  return (
+    <>
+      {editor && active && (!editor.id || edited) ? (
+        <TaskForm key={edited?.id ?? "new"} task={edited} back={closeEditor} save={saveTask}
+          createSeparate={() => setEditor({})} remove={() => { if (edited) removeTask(edited); }} />
+      ) : (
+        <>
+          <Header title={goal.name} back={back}
+            subtitle={status === "archived" ? (goal.completedOn ? "В архиве · Завершена" : "В архиве · Не завершена")
+              : status === "completed" ? "Завершена" : "Активная"} />
+          <section className={`${s.panel} ${m.panel} ${m.goalOverview}`} aria-label="Прогресс и действия">
+            <GoalProgress goal={goal} />
+            <div className={m.actions}>
+              {active && <Button onPress={finishGoal}>Завершить цель</Button>}
+              {goal.archivedOn
+                ? <Button variant="secondary" onPress={() => change(target => { delete target.archivedOn; })}>Восстановить</Button>
+                : <Button variant="secondary" onPress={() => change(target => { target.archivedOn = dateKey(); })}>Архивировать</Button>}
+              <Button className={m.deleteAction} variant="ghost" onPress={removeGoal}>Удалить цель</Button>
+            </div>
+          </section>
+          <section className={`${s.panel} ${m.panel}`} aria-label="Задачи цели">
+            <div className={m.sectionHeading}>
+              <h2>Задачи</h2>
+              {active && <CreateAction label="Добавить задачу" onPress={() => setEditor({})} />}
+            </div>
+            {goal.tasks.length === 0 && <Empty>У цели пока нет задач</Empty>}
+            <ul className={m.list}>
+              {goal.tasks.map(task => <TaskRow key={task.id} task={task} active={active} today={today}
+                mark={() => change(target => {
+                  const current = target.tasks.find(item => item.id === task.id);
+                  if (current) complete(target, current, dateKey());
+                }, true)}
+                edit={() => setEditor({ id: task.id })} />)}
+            </ul>
+          </section>
+        </>
+      )}
+      {confirmation && <Confirm confirmation={confirmation} close={() => setConfirmation(null)} />}
+    </>
+  );
+};
+
+const weekDayLabel = new Intl.DateTimeFormat("ru", { weekday: "short" });
+const fullDayLabel = new Intl.DateTimeFormat("ru", { dateStyle: "long" });
+const selectedDayLabel = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long" });
+
+export const Calendar = () => {
+  const { data, update } = useMvp();
+  const today = useToday();
+  const date = getDay(useScreenSearch().day, today);
+  const navigate = useNavigate();
+  const selected = new Date(date + "T12:00:00");
+  const weekStart = shiftDate(date, -((selected.getDay() + 6) % 7));
+  const entries = calendarEntries(data, date);
+  const showDay = (day: string) => { void navigate({ to: "/calendar", search: { day } }); };
+  const allDay = entries.filter(item => !item.time);
+  const timed = entries.filter(item => item.time);
+
+  const renderEntry = ({ goal, task, done, time }: (typeof entries)[number]) => (
+    <div className={m.scheduleEvent}>
+      <div className={m.rowText}>
+        {time && <time dateTime={time}>{time}</time>}
+        <strong>{task.name}</strong>
+        <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
+      </div>
+      <div className={m.rowActions}>
+        {!done && date <= today && goalStatus(goal) === "active" ? (
+          <Button size="sm" variant="secondary" aria-label={`Выполнить: ${task.name}`}
+            onPress={() => update(next => {
+              const currentGoal = next.goals.find(item => item.id === goal.id);
+              const currentTask = currentGoal?.tasks.find(item => item.id === task.id);
+              if (currentGoal && currentTask) complete(currentGoal, currentTask, dateKey(), date);
+            })}>Выполнить</Button>
+        ) : <TaskState done={done} label={done ? "Выполнено" : "Не выполнено"} />}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <Header title="Календарь" />
+      <section className={m.dayCalendar} aria-label="Расписание дня">
+        <div className={m.scheduleToolbar}>
+          <h2>{selectedDayLabel.format(selected)}</h2>
+          <div className={m.scheduleActions}>
+            <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Предыдущий день"
+              onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
+            <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Следующий день"
+              onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
+            <Button variant="ghost" onPress={() => showDay(today)}>Сегодня</Button>
+          </div>
+        </div>
+        <div className={m.weekStrip} aria-label="Дни недели" role="group">
+          {Array.from({ length: 7 }, (_, index) => {
+            const day = shiftDate(weekStart, index);
+            const value = new Date(day + "T12:00:00");
+            return (
+              <button type="button" className={m.weekDay} key={day} aria-label={fullDayLabel.format(value)}
+                aria-pressed={day === date} aria-current={day === today ? "date" : undefined}
+                onClick={() => showDay(day)}>
+                <span>{weekDayLabel.format(value)}</span>
+                <strong>{value.getDate()}</strong>
+              </button>
+            );
+          })}
+        </div>
+        {allDay.length > 0 && (
+          <section className={m.allDay} aria-labelledby="all-day-title">
+            <h3 id="all-day-title">Весь день</h3>
+            <ul className={m.list}>
+              {allDay.map(entry => <li key={entry.task.id}>{renderEntry(entry)}</li>)}
+            </ul>
+          </section>
+        )}
+        {entries.length === 0 && <p className={m.noEvents}>На этот день ничего не запланировано</p>}
+        <DayTimeline date={date} isToday={date === today} entries={timed} renderEntry={renderEntry} />
+      </section>
+    </>
+  );
+};
+
+export const Profile = () => {
+  const { data } = useMvp();
+  const today = useToday();
+  const stats = profileStats(data, today);
+  return (
+    <>
+      <Header title="Профиль" />
+      <section className={`${s.panel} ${m.panel} ${m.profile}`}>
+        <h2>{data.name || "Пользователь"}</h2>
+        <dl className={m.stats}>
+          <div><dt>Дни отслеживания</dt><dd>{stats.days}</dd></div>
+          {stats.closed ? <div><dt>Закрытые цели</dt><dd>{stats.closed}</dd></div>
+            : <div><dt>Общий прогресс</dt><dd>{stats.percent}%</dd></div>}
+        </dl>
+        <Link className={m.textLink} to="/settings">Настройки</Link>
+      </section>
+    </>
+  );
+};
+
+export const Settings = () => {
+  const { data, update } = useMvp();
+  const navigate = useNavigate();
+  const back = () => { void navigate({ to: "/profile" }); };
+  return <NameForm title="Настройки" label="Имя" initial={data.name} back={back} save={name => {
+    if (update(next => { next.name = name; })) back();
+  }} />;
+};

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "BuildLife",
   "short_name": "BuildLife",
-  "description": "Задачи, вехи и развитие персонажа",
+  "description": "Цели, задачи и календарь BuildLife",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
