@@ -1,4 +1,6 @@
-import { Button } from "@heroui/react";
+import { Button, Calendar as MonthCalendar, Popover } from "@heroui/react";
+import { parseDate } from "@internationalized/date";
+import { I18nProvider } from "react-aria-components";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Empty, Header, Progress } from "../components/Common";
@@ -278,6 +280,7 @@ export const Calendar = () => {
   const date = getDay(useScreenSearch().day, today);
   const navigate = useNavigate();
   const selected = new Date(date + "T12:00:00");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const weekStart = shiftDate(date, -((selected.getDay() + 6) % 7));
   const entries = calendarEntries(data, date);
   const showDay = (day: string) => { void navigate({ to: "/calendar", search: { day } }); };
@@ -309,14 +312,38 @@ export const Calendar = () => {
       <Header title="Календарь" />
       <section className={m.dayCalendar} aria-label="Расписание дня">
         <div className={m.scheduleToolbar}>
-          <h2>{selectedDayLabel.format(selected)}</h2>
           <div className={m.scheduleActions}>
             <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Предыдущий день"
               onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
             <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Следующий день"
               onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
-            <Button variant="ghost" onPress={() => showDay(today)}>Сегодня</Button>
+
           </div>
+          <I18nProvider locale="ru-RU">
+            <Popover isOpen={pickerOpen} onOpenChange={setPickerOpen}>
+              <Button variant="ghost" className={m.dateTrigger} aria-label={`Выбрать день: ${fullDayLabel.format(selected)}`}>
+                {selectedDayLabel.format(selected)} <Icon name="calendar" />
+              </Button>
+              <Popover.Content placement="bottom end">
+                <Popover.Dialog aria-label="Выбор дня">
+                  <MonthCalendar aria-label="Выбор дня" value={parseDate(date)} onChange={value => {
+                    showDay(value.toString());
+                    setPickerOpen(false);
+                  }}>
+                    <MonthCalendar.Header>
+                      <MonthCalendar.NavButton slot="previous" />
+                      <MonthCalendar.Heading />
+                      <MonthCalendar.NavButton slot="next" />
+                    </MonthCalendar.Header>
+                    <MonthCalendar.Grid>
+                      <MonthCalendar.GridHeader>{day => <MonthCalendar.HeaderCell>{day}</MonthCalendar.HeaderCell>}</MonthCalendar.GridHeader>
+                      <MonthCalendar.GridBody>{day => <MonthCalendar.Cell date={day} />}</MonthCalendar.GridBody>
+                    </MonthCalendar.Grid>
+                  </MonthCalendar>
+                </Popover.Dialog>
+              </Popover.Content>
+            </Popover>
+          </I18nProvider>
         </div>
         <div className={m.weekStrip} aria-label="Дни недели" role="group">
           {Array.from({ length: 7 }, (_, index) => {
