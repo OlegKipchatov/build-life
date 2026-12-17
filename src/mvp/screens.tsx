@@ -5,7 +5,7 @@ import { Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
 import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
-import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
+import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
 import { useMvp } from "./store";
 import { DayTimeline } from "./DayTimeline";
 import s from "../App.module.css";
@@ -371,7 +371,21 @@ export const Settings = () => {
   const { data, update } = useMvp();
   const navigate = useNavigate();
   const back = () => { void navigate({ to: "/profile" }); };
-  return <NameForm title="Настройки" label="Имя" initial={data.name} back={back} save={name => {
+  return <>
+    <NameForm title="Настройки" label="Имя" initial={data.name} back={back} save={name => {
     if (update(next => { next.name = name; })) back();
-  }} />;
+  }} />
+    <section className={`${s.panel} ${m.panel} ${m.form}`}>
+      <label htmlFor="theme-mode">Тема оформления</label>
+      <select id="theme-mode" className={s.input} value={data.theme ?? "auto"}
+        onChange={event => {
+          const theme = event.currentTarget.value as ThemeMode;
+          update(next => { next.theme = theme; });
+        }}>
+        <option value="auto">Авто</option>
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+      </select>
+    </section>
+  </>;
 };

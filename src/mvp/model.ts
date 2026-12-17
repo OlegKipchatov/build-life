@@ -16,7 +16,8 @@ export type Goal = {
   tasks: Task[];
 };
 export type TaskDraft = Pick<Task, "name" | "repeat" | "date" | "time">;
-export type Data = { name: string; firstGoalOn?: string; goals: Goal[] };
+export type ThemeMode = "auto" | "light" | "dark";
+export type Data = { theme?: ThemeMode; name: string; firstGoalOn?: string; goals: Goal[] };
 
 export const STORAGE_KEY = "buildlife-mvp";
 export const goalStatus = (goal: Goal) =>
