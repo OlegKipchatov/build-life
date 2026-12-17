@@ -99,12 +99,12 @@ export const GoalSwipe = ({ children, open, onOpen, archive, remove, finish, ful
         event.stopPropagation();
         onOpen(null);
       }}>
-      {finish && <div className={m.swipeActions} inert={open !== "right"}
+      {finish && <div className={m.swipeActions} inert={open !== "right"} aria-hidden={open !== "right"}
         style={{ clipPath: `inset(0 calc(100% - ${Math.max(0, offset)}px) 0 0)` }}>
         <button type="button" className={m.swipeAction} aria-label="Завершить цель" title="Завершить цель"
           onClick={finish}><Icon name="check" /></button>
       </div>}
-      <div className={`${m.swipeActions} ${m.swipeEnd}`} inert={open !== "left"}
+      <div className={`${m.swipeActions} ${m.swipeEnd}`} inert={open !== "left"} aria-hidden={open !== "left"}
         style={{ clipPath: `inset(0 0 0 calc(100% - ${Math.max(0, -offset)}px))` }}>
         {archive && <button type="button" className={m.swipeAction} aria-label="Архивировать" title="Архивировать"
           onClick={archive}><Icon name="archive" /></button>}
