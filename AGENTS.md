@@ -28,3 +28,9 @@
 - Commit and push logical checkpoints to the active implementation PR; do not leave completed work only in the temporary workspace. Do not merge without user instruction.
 - Run npm test and npm run build before publication.
 - After each completed application change, publish a private BuildLife preview from the current implementation PR and include the updated URL in the handoff.
+
+## Цвета интерфейса
+- Каталог примитивов и семантических переменных находится в src/colors.css. Компоненты, состояния и адаптеры HeroUI используют семантические переменные --color-*.
+- Для каждой UI-спецификации опишите роли, применимые интерактивные состояния, обе темы и контраст. Изменение каталога требует утверждённого OpenSpec.
+- Статические цвета HTML и manifest повторяют светлый background. Векторный знак использует brand. PNG-иконки экспортируются из этого знака. Внешние зависимости и исторические макеты docs не являются исходниками интерфейса.
+- Запускайте npm test для проверки токенов перед публикацией.

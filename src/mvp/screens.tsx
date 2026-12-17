@@ -5,7 +5,7 @@ import { Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
 import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
-import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
+import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
 import { useMvp } from "./store";
 import { DayTimeline } from "./DayTimeline";
 import s from "../App.module.css";
@@ -126,7 +126,7 @@ const TaskRow = ({ task, active, today, mark, edit }: {
   return (
     <li className={m.row}>
       <div className={m.rowText}>
-        <strong>{task.name}</strong>
+        <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
         {series && <span>{task.repeat === "daily" ? "Ежедневно" : "Еженедельно"} · с {displayDate(task.date)}</span>}
         {date && <span>{displayDate(date)}{time && ` · ${time}`}</span>}
         {series && task.completions.length > 0 && (
@@ -182,6 +182,7 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
         title: `Завершить «${goal.name}»?`,
         message: "У цели есть невыполненные задачи. Уже сохранённые отметки останутся в истории.",
         label: "Завершить цель",
+        warning: true,
         action: finish,
       });
     } else finish();
@@ -287,7 +288,7 @@ export const Calendar = () => {
     <div className={m.scheduleEvent}>
       <div className={m.rowText}>
         {time && <time dateTime={time}>{time}</time>}
-        <strong>{task.name}</strong>
+        <strong className={done ? m.completedTitle : undefined}>{task.name}</strong>
         <Link to="/goals/$goalId" params={{ goalId: goal.id }} search={{ from: "calendar", day: date }}>{goal.name}</Link>
       </div>
       <div className={m.rowActions}>
@@ -370,7 +371,21 @@ export const Settings = () => {
   const { data, update } = useMvp();
   const navigate = useNavigate();
   const back = () => { void navigate({ to: "/profile" }); };
-  return <NameForm title="Настройки" label="Имя" initial={data.name} back={back} save={name => {
+  return <>
+    <NameForm title="Настройки" label="Имя" initial={data.name} back={back} save={name => {
     if (update(next => { next.name = name; })) back();
-  }} />;
+  }} />
+    <section className={`${s.panel} ${m.panel} ${m.form}`}>
+      <label htmlFor="theme-mode">Тема оформления</label>
+      <select id="theme-mode" className={s.input} value={data.theme ?? "auto"}
+        onChange={event => {
+          const theme = event.currentTarget.value as ThemeMode;
+          update(next => { next.theme = theme; });
+        }}>
+        <option value="auto">Авто</option>
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+      </select>
+    </section>
+  </>;
 };

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { readData, saveData, STORAGE_KEY, type Data } from "./model";
 
 const Context = createContext<{
@@ -17,6 +17,18 @@ export const MvpStore = ({ children }: { children: ReactNode }) => {
   });
   const [data, setData] = useState(initial.data);
   const [error, setError] = useState(initial.error);
+  useLayoutEffect(() => {
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const explicit = data.theme === "light" || data.theme === "dark";
+      document.documentElement.dataset.theme = explicit ? data.theme! : system.matches ? "dark" : "light";
+      const background = getComputedStyle(document.documentElement).getPropertyValue("--color-background").trim();
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+    };
+    applyTheme();
+    system.addEventListener("change", applyTheme);
+    return () => system.removeEventListener("change", applyTheme);
+  }, [data.theme]);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.storageArea !== localStorage || (event.key !== STORAGE_KEY && event.key !== null)) return;

@@ -8,8 +8,8 @@
   padding: 32px 18px 20px;
   display: flex;
   flex-direction: column;
-  background: #192620;
-  color: #e5ede6;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
   z-index: 30;
 }
 .brand {
@@ -30,7 +30,7 @@
 .navLabel {
   padding: 0 14px;
   margin-bottom: 14px;
-  color: #9faf9f;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .navLink {
@@ -39,7 +39,7 @@
   min-height: 48px;
   padding: 12px 14px;
   border-radius: 12px;
-  color: #b7c5b9;
+  color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 500;
   transition:
@@ -55,12 +55,12 @@
   height: 20px;
 }
 .navLink:hover {
-  background: #ffffff0a;
-  color: #fff;
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
 }
 .navLink.active {
-  background: #d7edaa;
-  color: #203326;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
   font-weight: 650;
 }
 .sidebar footer {
@@ -71,7 +71,7 @@
   display: block;
   padding: 20px 10px 0;
   margin-top: 20px;
-  border-top: 1px solid #ffffff14;
+  border-top: 1px solid var(--color-border);
 }
 .sideIdentity {
   display: flex;
@@ -85,8 +85,8 @@
   margin-right: 12px;
   border-radius: 13px;
   flex-shrink: 0;
-  background: #34463a;
-  color: #d7edaa;
+  background: var(--color-surface-hover);
+  color: var(--color-accent);
   font-weight: 600;
 }
 .sideIdentity > span:last-child {
@@ -100,24 +100,24 @@
 .sideIdentity small {
   display: block;
   margin-top: 3px;
-  color: #a6b8aa;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .sideProgress {
   margin-top: 18px;
 }
 .sideProgress .bar {
-  background: #34463a;
+  background: var(--color-surface-hover);
   height: 4px;
 }
 .sideProgress .bar > span {
-  background: #c9e69b;
+  background: var(--color-accent);
 }
 .sideProgress small {
   display: block;
   margin-top: 8px;
   font-size: 11px;
-  color: #a6b8aa;
+  color: var(--color-text-secondary);
 }
 .main {
   margin-left: 232px;
@@ -131,7 +131,7 @@
   min-height: 28px;
   margin-bottom: 26px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 .topline > span::first-letter {
   text-transform: uppercase;
@@ -154,7 +154,7 @@
 }
 .heading p {
   margin-top: 8px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -184,9 +184,9 @@
   padding-top: 4px;
 }
 .panel {
-  background: var(--surface);
+  background: var(--color-surface);
   padding: 26px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
   margin-bottom: 24px;
 }
@@ -209,31 +209,31 @@
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 .filters button {
   border-radius: 0;
-  background: transparent;
-  color: var(--muted);
+  background: var(--color-transparent);
+  color: var(--color-text-secondary);
   min-height: 46px;
   padding: 10px 4px 14px;
   font-size: 14px;
   margin-right: 26px;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid var(--color-transparent);
   box-shadow: none;
 }
 .filters button:last-child {
   margin-right: 0;
 }
 .filters button[aria-pressed="true"] {
-  background: transparent;
-  color: var(--foreground);
-  border-color: var(--accent);
+  background: var(--color-transparent);
+  color: var(--color-text-primary);
+  border-color: var(--color-accent);
   font-weight: 650;
 }
 .filters button:hover {
-  color: var(--foreground);
-  background: transparent;
+  color: var(--color-text-primary);
+  background: var(--color-transparent);
 }
 .taskLayout {
   display: grid;
@@ -258,9 +258,9 @@
 }
 .weekHeader > button {
   font-size: 13px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 9px;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 .calendar {
   display: grid;
@@ -275,8 +275,8 @@
   height: 44px;
   padding: 0;
   border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
+  background: var(--color-transparent);
+  color: var(--color-text-secondary);
 }
 .calendar svg {
   width: 18px;
@@ -292,13 +292,13 @@
   padding: 10px 0;
   height: 82px;
   border-radius: 12px;
-  background: transparent;
-  color: var(--foreground);
+  background: var(--color-transparent);
+  color: var(--color-text-primary);
 }
 .day small {
   font-size: 12px;
   line-height: 1.3;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   text-transform: capitalize;
 }
 .day strong {
@@ -307,14 +307,14 @@
   line-height: 1.3;
 }
 .day[data-today="true"]:not([aria-pressed="true"]) strong {
-  color: var(--accent);
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 .day[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-foreground);
-  box-shadow: 0 4px 10px #18352712;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 4px 10px var(--color-shadow);
 }
 .day[aria-pressed="true"] small {
   color: inherit;
@@ -325,7 +325,7 @@
   height: 4px;
   border-radius: 50%;
   margin-top: 2px;
-  background: transparent;
+  background: var(--color-transparent);
 }
 .dayIndicator[data-filled="true"] {
   background: currentColor;
@@ -338,11 +338,11 @@
 }
 .counter {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-weight: 500;
   padding: 4px 9px;
   border-radius: 7px;
-  background: var(--surface-secondary);
+  background: var(--color-surface-hover);
   margin-left: 8px;
   white-space: nowrap;
 }
@@ -351,7 +351,7 @@
   align-items: center;
   position: relative;
   min-height: 84px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
   padding: 16px 0;
 }
 .check {
@@ -368,26 +368,26 @@
 .check,
 .check:hover,
 .check[data-hovered="true"] {
-  background: transparent;
+  background: var(--color-transparent);
   box-shadow: none;
 }
 .check > span {
   width: 21px;
   height: 21px;
-  border: 1.5px solid var(--check-border);
+  border: 1.5px solid var(--color-border-control);
   border-radius: 7px;
   transition: border-color 0.2s;
 }
 .check:hover > span {
-  border-color: var(--accent);
+  border-color: var(--color-accent);
 }
 .check[aria-pressed="true"] > svg {
   width: 22px;
   height: 22px;
   padding: 3px;
   border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
   animation: reveal 0.18s ease;
 }
 .taskText {
@@ -405,16 +405,16 @@
 .taskName {
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--color-transparent);
   color: inherit;
   text-align: left;
 }
 .taskName:hover {
-  color: var(--accent);
+  color: var(--color-accent);
 }
 .taskText small {
   display: block;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.6;
   margin-top: 4px;
@@ -423,22 +423,22 @@
 .done .taskName,
 .done .taskText > strong,
 .done .stepTitle > strong {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   text-decoration: line-through;
 }
 .xp {
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
   padding: 4px 7px;
   border-radius: 6px;
   margin-left: 12px;
 }
 .done > .xp {
-  color: var(--muted);
-  background: var(--surface-secondary);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 .more {
   display: grid;
@@ -448,8 +448,8 @@
   height: 44px;
   border: 0;
   border-radius: 10px;
-  color: var(--muted);
-  background: transparent;
+  color: var(--color-text-secondary);
+  background: var(--color-transparent);
   margin-right: -10px;
   margin-left: 4px;
 }
@@ -460,11 +460,11 @@
 .more:hover,
 .more[data-pressed="true"],
 .more[aria-expanded="true"] {
-  background: var(--surface-secondary);
-  color: var(--foreground);
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
 }
 .empty {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
   padding: 24px 0;
@@ -476,7 +476,7 @@
 .emptyState {
   padding: 38px 12px 42px;
   text-align: center;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
 }
 .emptyIcon {
   display: grid;
@@ -485,8 +485,8 @@
   height: 52px;
   border-radius: 16px;
   margin: 0 auto 18px;
-  color: var(--muted);
-  background: var(--surface-secondary);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 .emptyState h3 {
   font-size: 17px;
@@ -494,12 +494,12 @@
 .emptyState p {
   margin: 8px auto 22px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   max-width: 270px;
   line-height: 1.6;
 }
 .emptyState > button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 .emptyState > button svg {
@@ -510,20 +510,20 @@
 .bar {
   height: 6px;
   width: 100%;
-  background: var(--surface-secondary);
+  background: var(--color-surface-hover);
   border-radius: 8px;
   overflow: hidden;
 }
 .bar > span {
   display: block;
   height: 100%;
-  background: var(--progress);
+  background: var(--color-accent);
   border-radius: inherit;
   transition: width 0.3s ease;
 }
 .summaryCard {
-  background: #21382b;
-  color: #eef4ed;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
   padding: 24px;
   border-radius: 18px;
 }
@@ -543,29 +543,29 @@
 }
 .summaryNumber > span {
   font-size: 24px;
-  color: #bdcdbb;
+  color: var(--color-text-secondary);
   letter-spacing: -1px;
   margin-left: 4px;
 }
 .summaryCard .bar {
-  background: #ffffff20;
+  background: var(--color-surface-hover);
 }
 .summaryCard .bar > span {
-  background: #d7edaa;
+  background: var(--color-accent);
 }
 .summaryCard > p {
   font-size: 13px;
-  color: #bdcdbb;
+  color: var(--color-text-secondary);
   margin-top: 12px;
 }
 .summaryFooter {
   display: flex;
   align-items: center;
-  border-top: 1px solid #ffffff18;
+  border-top: 1px solid var(--color-border);
   padding-top: 18px;
   margin-top: 24px;
   font-size: 12px;
-  color: #d7edaa;
+  color: var(--color-accent);
 }
 .summaryFooter svg {
   width: 16px;
@@ -579,7 +579,7 @@
   font-size: 14px;
 }
 .weekActivity > p {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
   margin-top: 6px;
 }
@@ -591,23 +591,23 @@
   flex: 1;
   min-width: 0;
   border: 0;
-  background: transparent;
+  background: var(--color-transparent);
   padding: 4px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   border-radius: 7px;
 }
 .activityTrack {
   position: relative;
   display: block;
   height: 60px;
-  background: var(--surface-secondary);
+  background: var(--color-surface-hover);
   border-radius: 5px;
   overflow: hidden;
 }
 .activityTrack > span {
   position: absolute;
   inset: auto 0 0;
-  background: var(--progress);
+  background: var(--color-accent);
   border-radius: inherit;
   transition: height 0.3s;
 }
@@ -618,14 +618,14 @@
   text-transform: capitalize;
 }
 .activityDay[aria-pressed="true"] small {
-  color: var(--accent);
+  color: var(--color-accent);
   font-weight: 700;
 }
 .activityDay:hover {
-  background: var(--surface-secondary);
+  background: var(--color-surface-hover);
 }
 .dateHint {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.5;
   margin-bottom: 14px;
@@ -633,8 +633,8 @@
 .character {
   padding: 32px;
   border-radius: 20px;
-  background: #21382b;
-  color: #f0f5ed;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
   position: relative;
   overflow: hidden;
 }
@@ -651,8 +651,8 @@
   height: 68px;
   margin-right: 20px;
   border-radius: 22px;
-  background: #d7edaa;
-  color: #203326;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
   font-size: 30px;
   font-weight: 600;
 }
@@ -669,7 +669,7 @@
   display: block;
   margin-top: 7px;
   font-size: 13px;
-  color: #b7cab6;
+  color: var(--color-text-secondary);
 }
 .characterLevel {
   display: flex;
@@ -682,38 +682,38 @@
   line-height: 1;
   font-weight: 600;
   letter-spacing: -2px;
-  color: #d7edaa;
+  color: var(--color-accent);
 }
 .characterLevel span {
   font-size: 12px;
-  color: #b7cab6;
+  color: var(--color-text-secondary);
   margin-top: 6px;
 }
 .xpLabels {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #cbd9c8;
+  color: var(--color-text-secondary);
   margin-bottom: 10px;
 }
 .character .bar {
-  background: #ffffff20;
+  background: var(--color-surface-hover);
 }
 .character .bar > span {
-  background: #d7edaa;
+  background: var(--color-accent);
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 24px 0;
   margin-bottom: 26px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 .stats > div {
   display: flex;
   flex-direction: column;
   padding: 0 24px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--color-border);
 }
 .stats > div:first-child {
   padding-left: 0;
@@ -728,7 +728,7 @@
 }
 .stats span {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   margin-top: 5px;
 }
 .profileColumns {
@@ -737,8 +737,8 @@
   align-items: start;
 }
 .profileColumns > section {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
   padding: 24px;
 }
@@ -759,7 +759,7 @@
   padding: 16px 0;
 }
 .attribute + .attribute {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
 }
 .symbol {
   display: grid;
@@ -768,24 +768,24 @@
   height: 42px;
   flex-shrink: 0;
   border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
 }
 .symbol svg {
   width: 21px;
   height: 21px;
 }
 .symbol[data-color="blue"] {
-  color: var(--blue);
-  background: var(--blue-soft);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 .symbol[data-color="peach"] {
-  color: var(--peach);
-  background: var(--peach-soft);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 .symbol[data-color="purple"] {
-  color: var(--purple);
-  background: var(--purple-soft);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 .attribute > .symbol {
   margin-right: 14px;
@@ -808,7 +808,7 @@
 }
 .level {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   white-space: nowrap;
   font-weight: 500;
 }
@@ -817,16 +817,16 @@
   width: 100%;
   text-align: left;
   border: 0;
-  background: transparent;
+  background: var(--color-transparent);
   border-radius: 10px;
   padding: 16px 0;
 }
 .skill + .skill {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
   border-radius: 0;
 }
 .skill:hover .skillBody > strong {
-  color: var(--accent);
+  color: var(--color-accent);
 }
 .skillTop {
   display: flex;
@@ -854,7 +854,7 @@
   flex-wrap: wrap;
   margin-top: 5px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .skillMeta > span + span:not(:empty)::before {
@@ -872,7 +872,7 @@
 .skillProgress small {
   font-size: 11px;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   margin-left: 12px;
 }
 .goals {
@@ -884,15 +884,15 @@
   display: block;
   margin: 10px;
   padding: 24px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: var(--surface);
+  background: var(--color-surface);
   transition:
     border-color 0.2s,
     transform 0.2s;
 }
 .goal:hover {
-  border-color: var(--check-border);
+  border-color: var(--color-border-control);
   transform: translateY(-2px);
 }
 .goalTop {
@@ -916,17 +916,17 @@
   display: block;
   margin-top: 5px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 .goalTop > svg {
   display: none;
 }
 .goal > small {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 .goalDescription {
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
   margin: -10px 0 22px;
@@ -949,7 +949,7 @@
 }
 .goal .progressCaption {
   margin-top: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 .panel > .progressCaption {
@@ -966,16 +966,16 @@
 .goalIntro small {
   display: block;
   margin-top: 8px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 .achieved {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-color: var(--color-border-control);
 }
 .muted {
   font-size: 14px;
   line-height: 1.7;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 .stepsSection {
   margin: 28px 0;
@@ -988,7 +988,7 @@
   margin-bottom: 18px;
 }
 .step {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 .stepTop {
   display: flex;
@@ -1000,10 +1000,10 @@
   flex: 1;
   min-width: 0;
   text-align: left;
-  background: transparent;
+  background: var(--color-transparent);
   border: 0;
   padding: 6px 0;
-  color: var(--foreground);
+  color: var(--color-text-primary);
 }
 .stepTitle strong {
   font-size: 15px;
@@ -1014,19 +1014,19 @@
 .stepTitle small {
   display: block;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   margin-top: 5px;
 }
 .stepTasks {
   padding: 0 0 16px 34px;
   margin-left: 10px;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--color-border);
 }
 .stepTasks .task {
   min-height: 72px;
 }
 .inlineAdd {
-  color: var(--accent);
+  color: var(--color-accent);
   margin-top: 8px;
   font-size: 13px;
 }
@@ -1039,10 +1039,10 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  background: var(--accent-soft);
+  background: var(--color-accent-subtle);
   border-radius: 16px;
   padding: 22px;
-  color: var(--accent);
+  color: var(--color-accent);
 }
 .ready > svg {
   margin-right: 12px;
@@ -1064,7 +1064,7 @@
 .achievement {
   display: flex;
   align-items: center;
-  color: var(--accent);
+  color: var(--color-accent);
   padding: 16px 0;
   animation: reveal 0.25s ease;
 }
@@ -1084,9 +1084,9 @@
   height: 56px;
   border-radius: 18px;
   border: 0;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  box-shadow: 0 6px 20px #00000020;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 6px 20px var(--color-shadow);
 }
 .bottomNav {
   display: none;
@@ -1110,16 +1110,16 @@
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 8px;
-  color: var(--foreground);
+  color: var(--color-text-primary);
 }
 .input {
   min-height: 48px;
   font-size: 16px;
   line-height: 1.5;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: var(--field-background);
-  color: var(--field-foreground);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
   box-shadow: none;
   width: 100%;
 }
@@ -1165,18 +1165,18 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  background: var(--surface-secondary);
+  background: var(--color-surface-hover);
   border-radius: 10px;
-  color: var(--muted);
-  border: 2px solid transparent;
+  color: var(--color-text-secondary);
+  border: 2px solid var(--color-transparent);
 }
 .iconPicker input:checked + span {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
 }
 .iconPicker input:focus-visible + span {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 .weekdays > div {
@@ -1209,7 +1209,7 @@
   align-items: center;
   padding: 16px 0;
   min-height: 72px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 .managerRow > .symbol {
   margin-right: 14px;
@@ -1225,7 +1225,7 @@
 .managerRow small {
   display: block;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   margin-top: 5px;
 }
 .managerSection > .filters button {
@@ -1233,11 +1233,11 @@
 }
 .menuPopover {
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--foreground);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
   padding: 6px;
-  box-shadow: 0 12px 36px #00000018;
+  box-shadow: 0 12px 36px var(--color-shadow);
 }
 .menuPopover [role="menuitem"],
 .menuPopover [role="option"] {
@@ -1246,22 +1246,22 @@
   font-size: 14px;
 }
 .danger {
-  color: var(--danger) !important;
+  color: var(--color-danger) !important;
 }
 .dangerButton {
-  background: #b93d44;
-  color: white;
+  background: var(--color-danger);
+  color: var(--color-text-on-danger);
 }
 .error {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
   padding: 16px;
   border-radius: 12px;
   font-size: 14px;
   margin-bottom: 20px;
 }
 .backdrop {
-  background: #111a1960;
+  background: var(--color-overlay);
   backdrop-filter: blur(5px);
   z-index: 80;
 }
@@ -1275,11 +1275,11 @@
   width: 100%;
   max-width: 540px;
   max-height: calc(100dvh - 48px);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 0;
-  box-shadow: 0 28px 100px #00000020;
+  box-shadow: 0 28px 100px var(--color-shadow);
   outline: none;
 }
 .modalHeader {
@@ -1290,7 +1290,7 @@
   text-align: left;
   flex: 0 0 auto;
   padding: 20px 24px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
   margin: 0;
 }
 .modalHeader h2 {
@@ -1313,8 +1313,8 @@
 .modalFooter {
   flex: 0 0 auto;
   padding: 16px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .modalFooter:empty {
   display: none;
@@ -1333,16 +1333,16 @@
   min-height: 56px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--color-transparent);
   text-align: left;
-  color: var(--foreground);
+  color: var(--color-text-primary);
 }
 .nameSetting > span {
   min-width: 0;
 }
 .nameSetting small {
   display: block;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   font-size: 13px;
   margin-bottom: 6px;
 }
@@ -1368,7 +1368,7 @@
   flex-shrink: 0;
 }
 .additional {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
   padding-top: 12px;
 }
 .additional summary {
@@ -1382,8 +1382,8 @@
 }
 .unsaved {
   padding: 16px;
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
+  background: var(--color-accent-subtle);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   margin-bottom: 20px;
 }
@@ -1420,7 +1420,7 @@
   width: 19px;
   height: 19px;
   margin-right: 10px;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 @keyframes reveal {
   from {
@@ -1637,7 +1637,7 @@
   .task > .xp {
     margin: 6px 0 0 38px;
     padding: 0;
-    background: transparent;
+    background: var(--color-transparent);
     font-size: 11px;
   }
   .task > .more {
@@ -1705,10 +1705,10 @@
     width: calc(100% - 40px);
     max-width: 400px;
     padding: 6px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--color-border);
     border-radius: 23px;
-    background: var(--surface);
-    box-shadow: 0 8px 32px #00000012;
+    background: var(--color-surface);
+    box-shadow: 0 8px 32px var(--color-shadow);
   }
   .bottomNav .navLink {
     flex: 1;
@@ -1718,7 +1718,7 @@
     padding: 8px;
     min-height: 54px;
     font-size: 11px;
-    color: var(--muted);
+    color: var(--color-text-secondary);
     border-radius: 17px;
     margin: 0;
   }
@@ -1728,11 +1728,11 @@
     margin: 0 0 5px;
   }
   .bottomNav .navLink.active {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
   }
   .bottomNav .navLink:hover {
-    background: var(--surface-secondary);
+    background: var(--color-surface-hover);
   }
   .character {
     padding: 22px;
