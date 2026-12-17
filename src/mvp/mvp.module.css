@@ -535,7 +535,6 @@
 }
 
 .goalCard:last-child {
-  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
 }
 
 .goalCard:only-child {
@@ -543,90 +542,55 @@
 }
 
 
-.monthCalendar {
-  padding: clamp(12px, 2.2vw, 22px);
-}
-
-.monthCalendar .monthToolbar {
+.calendarShell {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  flex-direction: column;
+  height: 100dvh;
 }
 
-.monthToolbar h2 {
-  margin: 0 8px 0 0;
-  font-size: 1rem;
-}
-
-.monthToolbar h2::first-letter {
-  text-transform: uppercase;
-}
-
-.monthArrows {
+.main.calendarMain {
   display: flex;
-}
-
-.monthArrows .monthArrow {
-  width: 40px;
-  height: 40px;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
   padding: 0;
-  border-radius: var(--control-radius);
 }
 
-.monthArrow + .monthArrow {
-  margin-left: 4px;
+.calendarMain > header {
+  flex: none;
+  margin: 0;
+  padding: 6px 12px;
 }
 
-.monthGrid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
+.dayCalendar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
 }
 
-.weekday {
-  padding-block: 4px 8px;
-  color: var(--muted);
-  font-size: 0.8125rem;
+.dayCalendar > :not(.hourScroll) {
+  flex: none;
 }
 
-.monthDay {
-  position: relative;
-  min-height: 38px;
-  margin: 2px;
-  padding: 0 0 3px;
-  color: var(--foreground);
-  border-radius: var(--control-radius);
-  font-variant-numeric: tabular-nums;
+.allDay {
+  max-height: min(28dvh, 12rem);
+  overflow: auto;
 }
 
-.monthDay:hover {
-  background: var(--accent-soft);
+@media (min-width: 1732px) {
+  .main.calendarMain {
+    margin-inline: 232px 0;
+  }
 }
 
-.monthDay[aria-current="date"] {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.monthDay[aria-pressed="true"] {
-  color: var(--accent-foreground);
-  background: var(--accent);
-  font-weight: 650;
-}
-
-.eventDot {
-  position: absolute;
-  bottom: 4px;
-  left: calc(50% - 2px);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-
-.main .dayCalendar {
-  padding: 0;
+@media (max-width: 767px) {
+  .calendarShell .calendarMain + .bottomNav {
+    position: static;
+    flex: none;
+  }
 }
 
 .scheduleToolbar {
@@ -651,7 +615,7 @@
   align-items: center;
 }
 
-.scheduleActions .monthArrow {
+.scheduleActions .dayArrow {
   width: 40px;
   height: 40px;
   padding: 0;
@@ -678,48 +642,19 @@
   font-size: 0.8125rem;
 }
 
-.weekDay:hover,
-.weekDay[aria-pressed="true"] {
-  background: var(--accent-soft);
-}
-
 .weekDay strong {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 50%;
   color: var(--foreground);
   font-size: 1rem;
 }
 
-.weekDay[aria-current="date"] strong {
-  box-shadow: inset 0 0 0 1px var(--accent);
+.weekDay[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 
-.weekDay[aria-pressed="true"] strong {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-
-.datePicker,
 .allDay,
 .noEvents {
   border-top: 1px solid var(--border);
   padding: 8px 16px;
-}
-
-.datePicker > summary {
-  width: fit-content;
-  min-height: 32px;
-  padding-block: 4px;
-  color: var(--accent);
-  cursor: pointer;
-}
-
-.datePicker .monthCalendar {
-  max-width: 28rem;
-  margin: 8px 0 4px;
 }
 
 .allDay h3 {
@@ -737,8 +672,8 @@
 .hourScroll {
   --hour-height: 60px;
   position: relative;
-  height: min(60dvh, 37rem);
-  min-height: 220px;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   border-top: 1px solid var(--border);
   border-radius: 0 0 var(--panel-radius) var(--panel-radius);
@@ -837,7 +772,7 @@
     font-size: 1rem;
   }
 
-  .scheduleActions .monthArrow {
+  .scheduleActions .dayArrow {
     width: 36px;
   }
 

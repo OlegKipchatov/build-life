@@ -1,6 +1,6 @@
 import { Button } from "@heroui/react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
@@ -8,7 +8,6 @@ import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
 import { calendarEntries, complete, editTask, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, progress, shiftDate, type Goal, type Task, type TaskDraft } from "./model";
 import { useMvp } from "./store";
 import { DayTimeline } from "./DayTimeline";
-import { MonthCalendar } from "./MonthCalendar";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
 
@@ -277,7 +276,6 @@ export const Calendar = () => {
   const today = useToday();
   const date = getDay(useScreenSearch().day, today);
   const navigate = useNavigate();
-  const picker = useRef<HTMLDetailsElement>(null);
   const selected = new Date(date + "T12:00:00");
   const weekStart = shiftDate(date, -((selected.getDay() + 6) % 7));
   const entries = calendarEntries(data, date);
@@ -308,13 +306,13 @@ export const Calendar = () => {
   return (
     <>
       <Header title="Календарь" />
-      <section className={`${s.panel} ${m.panel} ${m.dayCalendar}`} aria-label="Расписание дня">
+      <section className={m.dayCalendar} aria-label="Расписание дня">
         <div className={m.scheduleToolbar}>
           <h2>{selectedDayLabel.format(selected)}</h2>
           <div className={m.scheduleActions}>
-            <Button className={m.monthArrow} isIconOnly variant="ghost" aria-label="Предыдущий день"
+            <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Предыдущий день"
               onPress={() => showDay(shiftDate(date, -1))}><Icon name="back" /></Button>
-            <Button className={m.monthArrow} isIconOnly variant="ghost" aria-label="Следующий день"
+            <Button className={m.dayArrow} isIconOnly variant="ghost" aria-label="Следующий день"
               onPress={() => showDay(shiftDate(date, 1))}><Icon name="chevron" /></Button>
             <Button variant="ghost" onPress={() => showDay(today)}>Сегодня</Button>
           </div>
@@ -333,16 +331,6 @@ export const Calendar = () => {
             );
           })}
         </div>
-        <details ref={picker} className={m.datePicker}>
-          <summary>Выбрать дату</summary>
-          <MonthCalendar key={date} data={data} date={date} today={today} onSelect={day => {
-            showDay(day);
-            if (picker.current) {
-              picker.current.open = false;
-              picker.current.querySelector("summary")?.focus();
-            }
-          }} />
-        </details>
         {allDay.length > 0 && (
           <section className={m.allDay} aria-labelledby="all-day-title">
             <h3 id="all-day-title">Весь день</h3>

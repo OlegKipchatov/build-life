@@ -16,6 +16,7 @@ const sections = [
 const Shell = () => {
   const { error } = useMvp();
   const { pathname } = useLocation();
+  const isCalendar = pathname === "/calendar";
   const section = pathname.startsWith("/goals/") ? "/" : pathname === "/settings" ? "/profile" : pathname;
   const navigation = () => sections.map(({ to, label, icon }) => (
     <Link key={to} to={to} className={section === to ? `${s.navLink} ${s.active}` : s.navLink}
@@ -26,7 +27,7 @@ const Shell = () => {
     </Link>
   ));
   return (
-    <div className={`${s.app} ${m.shell}`}>
+    <div className={`${s.app} ${m.shell}${isCalendar ? ` ${m.calendarShell}` : ""}`}>
       <aside className={`${s.sidebar} ${m.sidebar}`}>
         <Link to="/" className={`${s.brand} ${m.brand}`} aria-label="BuildLife" activeProps={{ "aria-current": false }}>
           <img src={`${import.meta.env.BASE_URL}buildlife-icon.png`} alt="" />
@@ -34,7 +35,7 @@ const Shell = () => {
         </Link>
         <nav aria-label="Основная навигация">{navigation()}</nav>
       </aside>
-      <main className={`${s.main} ${m.main}`}>
+      <main className={`${s.main} ${m.main}${isCalendar ? ` ${m.calendarMain}` : ""}`}>
         {error && <p role="alert" className={s.error}>{error}</p>}
         <Outlet />
       </main>
