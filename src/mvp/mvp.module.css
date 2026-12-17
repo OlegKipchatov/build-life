@@ -572,14 +572,13 @@
   padding: 10px 16px;
 }
 
-.scheduleToolbar h2 {
-  margin: 0 12px 0 0;
-  font-size: 1.125rem;
+.dateTrigger {
+  min-height: 44px;
+  max-width: 100%;
+  margin-inline-start: auto;
+  font-weight: 600;
 }
-
-.scheduleToolbar h2::first-letter {
-  text-transform: uppercase;
-}
+.dateTrigger svg { width: 16px; height: 16px; }
 
 .scheduleActions {
   display: flex;
@@ -739,17 +738,13 @@
     padding: 8px 12px;
   }
 
-  .scheduleToolbar h2 {
-    font-size: 1rem;
-  }
+  .dateTrigger { font-size: 1rem; }
 
   .scheduleActions .dayArrow {
     width: 36px;
   }
 
-  .scheduleActions > button:last-child {
-    padding-inline: 8px;
-  }
+
 
   .weekStrip {
     padding-inline: 6px;
@@ -776,3 +771,16 @@
   border-radius: 3px;
 }
 .form :is(input, select) { border-color: var(--color-border-control); }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .shell .main {
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-width: 767px) {
+  .calendarShell .calendarMain {
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
