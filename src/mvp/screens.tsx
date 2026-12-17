@@ -3,12 +3,13 @@ import { parseDate } from "@internationalized/date";
 import { I18nProvider } from "react-aria-components";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Empty, Header, Progress } from "../components/Common";
+import { ActionMenu, Empty, Header, Progress } from "../components/Common";
 import { Icon } from "../components/Icon";
 import { dateKey, formatDate, uid } from "../model";
 import { Confirm, NameForm, TaskForm, type Confirmation } from "./forms";
-import { calendarEntries, complete, completeGoal, editTask, goalProgress, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, recurringCompletion, shiftDate, undoCompletion, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
+import { calendarEntries, complete, completeGoal, editTask, goalProgress, goalStatus, hasCompletion, nextOccurrence, occurrence, profileStats, recurringCompletion, shiftDate, undoCompletion, type Data, type Goal, type Task, type TaskDraft, type ThemeMode } from "./model";
 import { useMvp } from "./store";
+import { GoalSwipe } from "./GoalSwipe";
 import { DayTimeline } from "./DayTimeline";
 import s from "../App.module.css";
 import m from "./mvp.module.css";
@@ -89,12 +90,45 @@ const TodayCompletion = ({ goal, today }: { goal: Goal; today: string }) => {
   );
 };
 
+const archiveGoal = (goal: Goal) => { goal.archivedOn ??= dateKey(); };
+
+const deleteGoal = (data: Data, id: string) => {
+  data.goals = data.goals.filter(goal => goal.id !== id);
+};
+
+const deleteGoalConfirmation = (goal: Goal, action: Confirmation["action"]): Confirmation => ({
+  title: `Удалить «${goal.name}»?`,
+  message: "Будут удалены цель, её задачи, расписания и все отметки выполнения.",
+  label: "Удалить цель",
+  action,
+});
+
+const requestGoalCompletion = (goal: Goal, action: Confirmation["action"],
+  confirm: (confirmation: Confirmation) => void) => {
+  if (goal.tasks.some(task => task.repeat !== "once" || !hasCompletion(task))) {
+    confirm({
+      title: `Завершить «${goal.name}»?`,
+      message: "У цели есть незавершённые задачи или активные повторения. Сохранённые отметки останутся в истории.",
+      label: "Завершить цель",
+      warning: true,
+      action,
+    });
+  } else action();
+};
+
 export const Goals = () => {
   const { data, update } = useMvp();
   const tab = getTab(useScreenSearch().tab);
   const today = useToday();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [swipe, setSwipe] = useState<{ id: string; tab: Tab; direction: "left" | "right" } | null>(null);
+  const changeGoal = (goal: Goal, action: (target: Goal) => void) => update(next => {
+    const target = next.goals.find(item => item.id === goal.id);
+    if (!target || goalStatus(target) !== tab) throw new Error("Goal unavailable");
+    action(target);
+  });
   const visible = data.goals.filter(goal => goalStatus(goal) === tab);
   if (creating) return (
     <NameForm title="Новая цель" label="Название цели" submit="Создать" back={() => setCreating(false)} save={name => {
@@ -115,28 +149,45 @@ export const Goals = () => {
       </Header>
       <nav aria-label="Список целей" className={m.tabs}>
         {(Object.keys(tabs) as Tab[]).map(key => (
-          <Link key={key} to="/" search={{ tab: key }} className={m.tab} aria-current={tab === key ? "page" : false}>
+          <Link key={key} to="/" search={{ tab: key }} className={m.tab} onClick={() => setSwipe(null)} aria-current={tab === key ? "page" : false}>
             {tabs[key].label}
           </Link>
         ))}
       </nav>
       {visible.length === 0 && <Empty>{tabs[tab].empty}</Empty>}
-      <div className={m.goalList}>
-        {visible.map(goal => (
-          <Link key={goal.id} className={m.goalCard} to="/goals/$goalId"
-            params={{ goalId: goal.id }} search={{ tab }}>
-            <div className={m.goalName}>
-              <h2>{goal.name}</h2>
-              {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
-            </div>
-            <div className={m.cardMetrics}>
-              <GoalProgress goal={goal} />
-              <TodayCompletion goal={goal} today={today} />
-            </div>
-            <Icon name="chevron" />
-          </Link>
-        ))}
+      <div key={tab} className={m.goalList}>
+        {visible.map(goal => {
+          const close = () => setSwipe(current => current?.id === goal.id ? null : current);
+          const finish = () => changeGoal(goal, target => completeGoal(target, dateKey()));
+          const remove = () => update(next => {
+            const target = next.goals.find(item => item.id === goal.id);
+            if (!target || goalStatus(target) !== tab) throw new Error("Goal unavailable");
+            deleteGoal(next, goal.id);
+          });
+
+          return (
+            <GoalSwipe key={goal.id} open={swipe?.tab === tab && swipe.id === goal.id ? swipe.direction : null}
+              onOpen={direction => direction ? setSwipe({ id: goal.id, tab, direction }) : close()}
+              archive={tab !== "archived" ? () => { close(); changeGoal(goal, archiveGoal); } : undefined}
+              remove={() => { close(); setConfirmation(deleteGoalConfirmation(goal, remove)); }}
+              finish={tab === "active" ? () => { close(); requestGoalCompletion(goal, finish, setConfirmation); } : undefined}
+              fullRemove={remove} fullFinish={finish}>
+              <Link className={m.goalCard} to="/goals/$goalId" params={{ goalId: goal.id }} search={{ tab }}>
+                <div className={m.goalName}>
+                  <h2>{goal.name}</h2>
+                  {tab === "archived" && <p className={m.note}>{goal.completedOn ? "Завершена" : "Не завершена"}</p>}
+                </div>
+                <div className={m.cardMetrics}>
+                  <GoalProgress goal={goal} />
+                  <TodayCompletion goal={goal} today={today} />
+                </div>
+                <Icon name="chevron" />
+              </Link>
+            </GoalSwipe>
+          );
+        })}
       </div>
+      {confirmation && <Confirm confirmation={confirmation} close={() => setConfirmation(null)} />}
     </>
   );
 };
@@ -212,28 +263,19 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
   });
 
   const finish = () => change(target => completeGoal(target, dateKey()), true);
-  const finishGoal = () => {
-    if (goal.tasks.some(task => task.repeat !== "once" || !hasCompletion(task))) {
-      setConfirmation({
-        title: `Завершить «${goal.name}»?`,
-        message: "У цели есть незавершённые задачи или активные повторения. Сохранённые отметки останутся в истории.",
-        label: "Завершить цель",
-        warning: true,
-        action: finish,
-      });
-    } else finish();
-  };
-
-  const removeGoal = () => setConfirmation({
-    title: `Удалить «${goal.name}»?`,
-    message: "Будут удалены цель, её задачи, расписания и все отметки выполнения.",
-    label: "Удалить цель",
-    action: () => {
-      if (!update(next => { next.goals = next.goals.filter(item => item.id !== goalId); })) return false;
-      void navigate({ to: "/", search: { tab: getTab(tab) } });
-      return true;
-    },
-  });
+  const finishGoal = () => requestGoalCompletion(goal, finish, setConfirmation);
+  const removeGoal = () => setConfirmation(deleteGoalConfirmation(goal, () => {
+    if (!update(next => deleteGoal(next, goalId))) return false;
+    void navigate({ to: "/", search: { tab: getTab(tab) } });
+    return true;
+  }));
+  const goalActions = [
+    ...(active ? [{ label: "Завершить цель", icon: "check", action: finishGoal }] : []),
+    goal.archivedOn
+      ? { label: "Восстановить", icon: "restore", action: () => change(target => { delete target.archivedOn; }) }
+      : { label: "Архивировать", icon: "archive", action: () => change(archiveGoal) },
+    { label: "Удалить цель", icon: "trash", action: removeGoal, danger: true },
+  ];
 
   const edited = goal.tasks.find(task => task.id === editor?.id);
   const closeEditor = () => setEditor(null);
@@ -271,18 +313,15 @@ const GoalPage = ({ goalId }: { goalId: string }) => {
         <>
           <Header title={goal.name} back={back}
             subtitle={status === "archived" ? (goal.completedOn ? "В архиве · Завершена" : "В архиве · Не завершена")
-              : status === "completed" ? "Завершена" : "Активная"} />
-          <section className={`${s.panel} ${m.panel} ${m.goalOverview}`} aria-label="Прогресс и действия">
-            <GoalProgress goal={goal} />
-            <TodayCompletion goal={goal} today={today} />
-            <div className={m.actions}>
-              {active && <Button onPress={finishGoal}>Завершить цель</Button>}
-              {goal.archivedOn
-                ? <Button variant="secondary" onPress={() => change(target => { delete target.archivedOn; })}>Восстановить</Button>
-                : <Button variant="secondary" onPress={() => change(target => { target.archivedOn = dateKey(); })}>Архивировать</Button>}
-              <Button className={m.deleteAction} variant="ghost" onPress={removeGoal}>Удалить цель</Button>
-            </div>
-          </section>
+              : status === "completed" ? "Завершена" : "Активная"}>
+            <ActionMenu label="Действия с целью" items={goalActions} />
+          </Header>
+          {(goalProgress(goal) || recurringCompletion(goal, today)) && (
+            <section className={`${s.panel} ${m.panel} ${m.goalOverview}`} aria-label="Прогресс цели">
+              <GoalProgress goal={goal} />
+              <TodayCompletion goal={goal} today={today} />
+            </section>
+          )}
           <section className={`${s.panel} ${m.panel}`} aria-label="Задачи цели">
             <div className={m.sectionHeading}>
               <h2>Задачи</h2>

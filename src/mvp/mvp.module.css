@@ -56,8 +56,87 @@
   transition: background-color 160ms ease;
 }
 
-.goalCard + .goalCard {
+.swipeRow + .swipeRow {
   border-top: 1px solid var(--color-border);
+}
+
+.swipeRow {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+.swipeRow:first-child {
+  border-start-start-radius: var(--panel-radius);
+  border-start-end-radius: var(--panel-radius);
+}
+
+.swipeRow:last-child {
+  border-end-start-radius: var(--panel-radius);
+  border-end-end-radius: var(--panel-radius);
+}
+
+.swipeContent {
+  position: relative;
+  transition: transform 180ms ease-out;
+}
+
+.swipeContent[data-dragging] {
+  transition: none;
+  user-select: none;
+}
+
+.swipeActions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 8px;
+  pointer-events: none;
+}
+
+.swipeEnd {
+  justify-content: flex-end;
+}
+
+.swipeAction {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+  color: var(--color-text-on-accent);
+  background: var(--color-accent);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.swipeAction:hover { background: var(--color-accent-hover); }
+.swipeAction:active { background: var(--color-accent-pressed); }
+
+.swipeDelete {
+  color: var(--color-text-on-danger);
+  background: var(--color-danger);
+}
+
+.swipeDelete:hover { background: var(--color-danger-hover); }
+.swipeDelete:active { background: var(--color-danger-pressed); }
+
+.swipeAction:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.swipeAction svg {
+  width: 22px;
+  height: 22px;
+}
+
+.goalCard:focus-visible {
+  outline-offset: -3px;
 }
 
 .goalCard:hover,
@@ -309,11 +388,6 @@
   align-items: center;
 }
 
-.actions > .deleteAction {
-  margin-left: auto;
-  color: var(--color-danger);
-}
-
 
 
 
@@ -467,10 +541,6 @@
   line-height: 1.15;
 }
 
-.goalOverview .actions {
-  margin-top: 16px;
-}
-
 .profile h2 {
   font-family: var(--mvp-heading);
   font-size: 1.65rem;
@@ -513,20 +583,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .goalCard {
+  .goalCard,
+  .swipeContent {
     transition: none;
   }
-}
-
-.goalCard:first-child {
-  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
-}
-
-.goalCard:last-child {
-}
-
-.goalCard:only-child {
-  border-radius: var(--panel-radius);
 }
 
 
